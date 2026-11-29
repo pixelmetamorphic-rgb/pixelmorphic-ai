@@ -373,6 +373,32 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
 
   return http.createServer(async (req, res) => {
 
+/* PM_V98_SEO_ROUTES_START */
+  {
+    const reqPathV98 = (req.url || '/').split('?')[0];
+    const staticSeoMap = {
+      '/robots.txt': ['public/robots.txt', 'text/plain; charset=utf-8'],
+      '/sitemap.xml': ['public/sitemap.xml', 'application/xml; charset=utf-8'],
+      '/manifest.json': ['public/manifest.json', 'application/manifest+json; charset=utf-8'],
+      '/favicon.svg': ['public/favicon.svg', 'image/svg+xml; charset=utf-8'],
+      '/logo.png': ['public/logo.png', 'image/png']
+    };
+    if (staticSeoMap[reqPathV98]) {
+      const [fp, ct] = staticSeoMap[reqPathV98];
+      if (fs.existsSync(fp)) {
+        res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=3600' });
+        res.end(fs.readFileSync(fp));
+        return;
+      } else if (reqPathV98 === '/logo.png' && fs.existsSync('public/favicon.svg')) {
+        res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+        res.end(fs.readFileSync('public/favicon.svg'));
+        return;
+      }
+    }
+  }
+/* PM_V98_SEO_ROUTES_END */
+
+
   // PM_V91_SEO_PAGES: Serve /pricing and /code-studio static SEO landing pages
   if (req.method === 'GET' && (req.url === '/pricing' || req.url === '/pricing/' || req.url === '/code-studio' || req.url === '/code-studio/')) {
     try {

@@ -1,15 +1,20 @@
 {
   "name": "Pixelmorphic AI",
   "short_name": "Pixelmorphic",
-  "description": "Affordable All-in-One AI Platform for Coding, General Chat, Deep Research, Study & HD Image Generation.",
+  "description": "All-in-One AI Workspace for Coding, Deep Research, Study & HD Visuals",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#060a09",
+  "background_color": "#060e0b",
   "theme_color": "#10b981",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "/logo.png",
       "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
       "type": "image/svg+xml"
     }
   ]

@@ -74,7 +74,7 @@ function detectProviderConfig() {
       endpoint = endpoint + '/chat/completions';
     }
   }
-  const model = env.AI_MODEL || env.MODEL || 'qwen/qwen3-coder-next';
+  const model = env.AI_MODEL || env.MODEL || 'google/gemini-2.5-flash';
   const isFal = endpoint.includes('fal.run') || endpoint.includes('fal.ai');
   return { apiKey, endpoint, model, isFal };
 }

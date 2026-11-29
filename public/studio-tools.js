@@ -422,6 +422,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -14083,8 +14084,8 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
                 </div>
               </div>
 
-              <input type="file" id="mc-file-img" accept="image/*" style="display:none;">
-              <input type="file" id="mc-file-doc" accept=".txt,.md,.csv,.json,.js,.py,.html,.pdf" style="display:none;">
+              <input type="file" id="mc-file-img" accept="image/*" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;">
+              <input type="file" id="mc-file-doc" accept=".txt,.md,.csv,.json,.js,.py,.html,.pdf" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;">
 
                                               <select class="mc-select-pill" id="mc-model-select" title="Select Model">
                   <option value="morphic-chat-pro" ${state.chatModel === 'morphic-chat-pro' ? 'selected' : ''}>Morphic Pro</option>
@@ -14347,7 +14348,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid rgba(110,231,183,0.18);">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-size:11px;font-weight:800;color:#6ee7b7;letter-spacing:0.05em;">3. 📚 STUDY NOTEBOOK (PDFs &amp; NOTES):</span>
-              <input type="file" id="mc-nb-file-input" multiple accept=".pdf,.txt,.md,.csv,.json" style="display:none;">
+              <input type="file" id="mc-nb-file-input" multiple accept=".pdf,.txt,.md,.csv,.json" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;">
               <button type="button" class="mc-sym-tab-btn" id="mc-nb-upload-btn" style="height:26px;font-size:11px;">+ Upload PDFs / Notes</button>
               <span style="font-size:11px;color:#cbd5e1;" id="mc-nb-status">${state.studyNotebook.length ? state.studyNotebook.filter((d) => d.active !== false).length + ' active of ' + state.studyNotebook.length + ' file(s)' : 'Upload textbooks, syllabus PDFs, or PYPs to ground answers & tests'}</span>
             </div>
@@ -14396,8 +14397,8 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
                 </div>
               </div>
 
-              <input type="file" id="mc-file-img" accept="image/*" style="display:none;">
-              <input type="file" id="mc-file-doc" accept=".txt,.md,.csv,.json,.js,.py,.html,.pdf" style="display:none;">
+              <input type="file" id="mc-file-img" accept="image/*" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;">
+              <input type="file" id="mc-file-doc" accept=".txt,.md,.csv,.json,.js,.py,.html,.pdf" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;">
 
               <select class="mc-select-pill" id="mc-model-select" title="Choose Your AI Teacher Persona">
                 <option value="morphic-chat-ultra" ${state.chatModel === 'morphic-chat-ultra' ? 'selected' : ''}>🧠 Morphic Ultra (Master JEE/NEET/UPSC Faculty)</option>
@@ -15600,9 +15601,9 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
             </button>
           </div>
 
-          <input type="file" id="mc-cs-file-direct-inp" accept=".html,.htm,.js,.css,.txt" style="display:none;" />
-          <input type="file" id="mc-cs-file-ctx-inp" accept=".html,.htm,.js,.css,.json,.csv,.txt,.md,.py" style="display:none;" />
-          <input type="file" id="mc-cs-file-img-inp" accept="image/*" style="display:none;" />
+          <input type="file" id="mc-cs-file-direct-inp" accept="*/*" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;" />
+          <input type="file" id="mc-cs-file-ctx-inp" accept="*/*" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;" />
+          <input type="file" id="mc-cs-file-img-inp" accept="image/*" style="position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.001;" />
 
           <!-- Attachment Chips Tray -->
           <div class="mc-cs-attach-tray" id="mc-cs-attach-tray"></div>
@@ -18733,7 +18734,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       }
     } catch (_) {}
   }
-  setInterval(detectAndApplyDarkContrast, 500);
+  setInterval(detectAndApplyDarkContrast, 2500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', detectAndApplyDarkContrast);
   else detectAndApplyDarkContrast();
 })();
@@ -18970,7 +18971,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     injectV96MobileCSS();
     fixInlineMobileOverlaps();
   }
-  setInterval(fixInlineMobileOverlaps, 700);
+  setInterval(fixInlineMobileOverlaps, 2500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV96);
   else bootV96();
 })();

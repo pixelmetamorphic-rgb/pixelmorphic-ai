@@ -788,13 +788,13 @@ export function resolveModelTier(requestedTier) {
       personaInstruction: `MODEL TIER: **Morphic Ultra (🧠 Master Senior Faculty & Deep Reasoning Engine)**.
 - Deliver an exhaustive, master-professor level analytical response (First-Principles Theory + Multi-Method Derivation + Comparison Matrix + Edge Cases / Exam Traps).
 - Provide maximum factual and mathematical density: exact dates, formulas, derivations, and empirical benchmarks.`,
-      modelId: env.AI_MODEL_ULTRA || 'anthropic/claude-3.5-sonnet' || 'openai/gpt-4o' || 'qwen/qwen3-coder-next',
+      modelId: env.AI_MODEL_ULTRA || 'anthropic/claude-sonnet-4.5' || 'openai/gpt-4o' || 'google/gemini-2.5-flash',
       candidateModels: [
         ...(env.AI_MODEL_ULTRA ? [env.AI_MODEL_ULTRA] : []),
         ...(env.AI_MODEL ? [env.AI_MODEL] : []),
         ...(env.MODEL ? [env.MODEL] : []),
-        'qwen/qwen3-coder-next',
-        'anthropic/claude-3.5-sonnet',
+        'google/gemini-2.5-flash',
+        'anthropic/claude-sonnet-4.5',
         'openai/gpt-4o',
         'deepseek/deepseek-chat',
         'meta-llama/llama-3.3-70b-instruct'
@@ -818,7 +818,7 @@ export function resolveModelTier(requestedTier) {
         'google/gemini-2.0-flash-001',
         'openai/gpt-4o-mini',
         'meta-llama/llama-3.3-70b-instruct',
-        'qwen/qwen3-coder-next'
+        'google/gemini-2.5-flash'
       ],
       maxTokens: 8192,
       temperature: 0.25,
@@ -833,12 +833,12 @@ export function resolveModelTier(requestedTier) {
     featureSummary: 'Balanced Morphic Chat Pro class flagship combining natural conversation, step-by-step mathematical & scientific reasoning, live 2026 web search, 8K image & labeled infographic studio, and interactive eBook publishing.',
     personaInstruction: `MODEL TIER: **Morphic Pro (✨ Balanced Classroom Professor & Flagship Mentor)**.
 - Deliver a warm, crystal-clear, teacher-like explanation with structured headings, **bold key terms**, intuitive real-life analogies, and step-by-step guidance.`,
-    modelId: env.AI_MODEL || env.MODEL || 'qwen/qwen3-coder-next',
+    modelId: env.AI_MODEL || env.MODEL || 'google/gemini-2.5-flash',
     candidateModels: [
       ...(env.AI_MODEL ? [env.AI_MODEL] : []),
       'openai/gpt-4o',
-      'qwen/qwen3-coder-next',
-      'anthropic/claude-3.5-sonnet',
+      'google/gemini-2.5-flash',
+      'anthropic/claude-sonnet-4.5',
       'meta-llama/llama-3.3-70b-instruct'
     ],
     maxTokens: 8192,
@@ -1870,26 +1870,28 @@ export async function searchLiveWebForChat(rawQuery) {
         }
       } catch (_) {}
     })(),
-    // Engine 6: Live Gold & Silver Price in INR (Free JSON, zero API key)
+    // Engine 6: Live Gold Price in INR (api.gold-api.com + open.er-api.com, zero 403)
     (async () => {
       try {
         if (!/\b(gold|silver|24k|22k|bullion|sona|chandi)\b/i.test(primaryQ)) return;
-        const gRes = await fetchWithTimeout('https://data-asg.goldprice.org/dbXRates/INR', {
-          headers: { 'User-Agent': 'Mozilla/5.0' }
-        }, 4500);
-        if (gRes.ok) {
+        const [gRes, fxRes] = await Promise.all([
+          fetchWithTimeout('https://api.gold-api.com/price/XAU', {}, 4500),
+          fetchWithTimeout('https://open.er-api.com/v6/latest/USD', {}, 4500)
+        ]);
+        if (gRes.ok && fxRes.ok) {
           const gd = await gRes.json();
-          const item = gd?.items?.[0];
-          if (item && item.xauPrice) {
-            const perGram24k = item.xauPrice / 31.1034768;
+          const fx = await fxRes.json();
+          const usdOz = Number(gd?.price || 0);
+          const usdInr = Number(fx?.rates?.INR || 0);
+          if (usdOz > 0 && usdInr > 0) {
+            const perGram24k = (usdOz * usdInr) / 31.1034768;
             const per10g24k = Math.round(perGram24k * 10);
             const per10g22k = Math.round(per10g24k * (22 / 24));
-            const silverPerKg = item.xagPrice ? Math.round((item.xagPrice / 31.1034768) * 1000) : null;
             results.unshift({
-              title: `Live Gold & Silver Spot Rate INR (${gd.date || 'Today'})`,
-              url: 'https://goldprice.org',
-              domain: 'goldprice.org',
-              snippet: `LIVE SPOT BULLION RATES (International Spot in INR, before Indian import duty & 3% GST): 24K Gold = INR ${per10g24k.toLocaleString('en-IN')} per 10g (INR ${Math.round(perGram24k).toLocaleString('en-IN')}/g); 22K Gold = INR ${per10g22k.toLocaleString('en-IN')} per 10g` + (silverPerKg ? `; Silver = INR ${silverPerKg.toLocaleString('en-IN')}/kg` : '') + `. Note: Indian retail/MCX prices are typically higher after import duty and 3% GST.`,
+              title: `Live 24K & 22K Gold Spot Rate INR (${gd.updatedAtReadable || 'Today'})`,
+              url: 'https://gold-api.com',
+              domain: 'gold-api.com',
+              snippet: `LIVE VERIFIED GOLD SPOT RATE IN INR (before Indian import duty & 3% GST): 24K Gold = INR ${per10g24k.toLocaleString('en-IN')} per 10g (INR ${Math.round(perGram24k).toLocaleString('en-IN')}/g); 22K Gold = INR ${per10g22k.toLocaleString('en-IN')} per 10g (Spot XAU = ${usdOz.toFixed(2)}/oz, USD/INR = ${usdInr.toFixed(2)}). Note: Indian retail/MCX prices are typically higher after duty & 3% GST.`,
               sourceType: 'Live Bullion API'
             });
           }
