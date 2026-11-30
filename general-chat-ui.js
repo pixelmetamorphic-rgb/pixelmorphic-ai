@@ -16057,3 +16057,112 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else syncShowcaseIsolation();
 })();
 /* PM_V961_GEMINI_MOBILE_END */
+
+/* PM_V100_TRUST_START */
+(function(){
+  if (window.__pmV100TrustInit) return;
+  window.__pmV100TrustInit = true;
+  function enhanceOuterShowcaseV100() {
+    const wrap = document.getElementById('pm-v92-outer-showcase');
+    if (!wrap || wrap.querySelector('#pm100-trust-sections')) return;
+    const hero = wrap.querySelector('.pm92-hero');
+    if (!hero) return;
+    const sec = document.createElement('div');
+    sec.id = 'pm100-trust-sections';
+    sec.style.cssText = 'margin-top:26px;text-align:left;';
+    sec.innerHTML = `
+      <style>
+        .pm100-badges { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:0 0 28px; }
+        .pm100-badge { padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:700; color:#a7f3d0; background:rgba(6,44,30,0.65); border:1px solid rgba(52,211,153,0.25); }
+        .pm100-box { background:rgba(5,22,16,0.88); border:1px solid rgba(52,211,153,0.22); border-radius:18px; padding:18px; margin-bottom:22px; }
+        .pm100-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+        .pm100-tab { padding:8px 14px; border-radius:999px; border:1px solid rgba(52,211,153,0.28); background:rgba(6,32,22,0.7); color:#d1fae5; font-size:12.5px; font-weight:700; cursor:pointer; }
+        .pm100-tab.active { background:#10b981; color:#02140d; border-color:#10b981; }
+        .pm100-preview { background:#03110c; border:1px solid rgba(52,211,153,0.2); border-radius:14px; padding:14px; font-size:13px; color:#e6f7ef; line-height:1.55; }
+        .pm100-tbl-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        .pm100-tbl { width:100%; border-collapse:collapse; font-size:13px; min-width:480px; }
+        .pm100-tbl th, .pm100-tbl td { padding:10px 12px; border-bottom:1px solid rgba(52,211,153,0.16); text-align:left; }
+        .pm100-tbl th { color:#6ee7b7; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; background:rgba(10,40,28,0.75); }
+        .pm100-tbl td.win { color:#34d399; font-weight:800; }
+        .pm100-footer { margin-top:26px; padding-top:20px; border-top:1px solid rgba(52,211,153,0.18); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; font-size:12.5px; color:#a7f3d0; }
+        .pm100-footer a { color:#6ee7b7; text-decoration:none; font-weight:600; }
+        .pm100-footer a:hover { text-decoration:underline; }
+        .pm100-links { display:flex; flex-wrap:wrap; gap:14px; }
+      </style>
+      <div class="pm100-badges">
+        <span class="pm100-badge">HTTPS Encrypted</span>
+        <span class="pm100-badge">No Auto-Debit on UPI</span>
+        <span class="pm100-badge">Live 2026 Web &amp; Forex Data</span>
+        <span class="pm100-badge">Built in India for the World</span>
+      </div>
+      <div class="pm100-box">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#34d399;margin-bottom:4px;">LIVE OUTPUT SHOWCASE</div>
+        <h3 style="margin:0 0 12px;font-size:18px;color:#ffffff;">See What You Can Build in Seconds</h3>
+        <div class="pm100-tabs">
+          <button type="button" class="pm100-tab active" data-pm100-tab="code">Code Studio</button>
+          <button type="button" class="pm100-tab" data-pm100-tab="study">Study &amp; Accounting</button>
+          <button type="button" class="pm100-tab" data-pm100-tab="live">Live 2026 Research</button>
+        </div>
+        <div class="pm100-preview" id="pm100-preview-body"></div>
+      </div>
+      <div class="pm100-box">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:#34d399;margin-bottom:4px;">TRANSPARENT VALUE</div>
+        <h3 style="margin:0 0 12px;font-size:18px;color:#ffffff;">Why Builders Choose Pixelmorphic AI</h3>
+        <div class="pm100-tbl-wrap">
+          <table class="pm100-tbl">
+            <thead>
+              <tr><th>Capability</th><th>Pixelmorphic Pro (\u20B9500/mo)</th><th>Buying Separate AI Tools</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>AI Chat + Study Workspace</td><td class="win">Included (50/day, Multi-language)</td><td>\u20B91,950/mo+</td></tr>
+              <tr><td>Full-App Code Studio + Live Preview</td><td class="win">Included (100 Code Credits/mo)</td><td>\u20B91,600/mo+</td></tr>
+              <tr><td>HD Image Studio + Deep Research</td><td class="win">Included (50 HD Images + Research)</td><td>\u20B9800/mo+</td></tr>
+              <tr><td>Payment Method &amp; Control</td><td class="win">UPI QR (\u20B90 Fee, No Auto-Debit)</td><td>Credit Card Auto-Renew Only</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" id="pm100-open-upi" style="padding:10px 18px;border-radius:10px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#02140d;font-weight:900;font-size:13px;cursor:pointer;">View Plans &amp; Upgrade via UPI</button>
+          <span style="font-size:12px;color:#94a3b8;">Start free at \u20B90 &mdash; upgrade only when you need higher limits.</span>
+        </div>
+      </div>
+      <footer class="pm100-footer">
+        <div>
+          <b style="color:#ffffff;">Pixelmorphic AI</b> by <b>Metamorphic Pixel</b> &middot; Founded by <a href="https://www.linkedin.com/in/harshpixelai09" target="_blank" rel="noopener">Harsh Saxena</a>
+        </div>
+        <div class="pm100-links">
+          <a href="/pricing">Pricing</a>
+          <a href="/code-studio">Code Studio</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="/refund">Refund Policy</a>
+          <a href="mailto:pixelmetamorphic@gmail.com">Support</a>
+        </div>
+      </footer>
+    `;
+    hero.appendChild(sec);
+    const SAMPLES = {
+      code: '<b style="color:#6ee7b7;">Prompt:</b> "Build a responsive SaaS analytics dashboard with dark emerald UI &amp; interactive charts."<br><br><b style="color:#34d399;">Output (18 sec):</b> Generates complete single-file HTML/CSS/JS app with live preview, mobile layout, and 1-click download &mdash; ready to ship.',
+      study: '<b style="color:#6ee7b7;">Prompt:</b> "Prepare a 4-year Plant Account at 10% SLM with purchases, sales &amp; depreciation."<br><br><b style="color:#34d399;">Output (9 sec):</b> Exact per-asset working notes, Profit/Loss on sale, and 100% balanced Dr./Cr. ledger tables with zero cutoff.',
+      live: '<b style="color:#6ee7b7;">Prompt:</b> "Today\u2019s live USD to INR rate, 24K Gold price in India, and top tech news."<br><br><b style="color:#34d399;">Output (6 sec):</b> Pulls real-time Forex, live Gold spot rates, and fresh 2026 Google News headlines directly into your answer.'
+    };
+    const bodyEl = sec.querySelector('#pm100-preview-body');
+    bodyEl.innerHTML = SAMPLES.code;
+    sec.querySelectorAll('[data-pm100-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        sec.querySelectorAll('[data-pm100-tab]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        bodyEl.innerHTML = SAMPLES[btn.getAttribute('data-pm100-tab')] || SAMPLES.code;
+      };
+    });
+    sec.querySelector('#pm100-open-upi')?.addEventListener('click', () => {
+      if (typeof window.openPixelmorphicUpgradeModal === 'function') {
+        window.openPixelmorphicUpgradeModal('pro');
+      }
+    });
+  }
+  setInterval(enhanceOuterShowcaseV100, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhanceOuterShowcaseV100);
+  else enhanceOuterShowcaseV100();
+})();
+/* PM_V100_TRUST_END */

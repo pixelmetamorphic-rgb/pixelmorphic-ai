@@ -381,7 +381,8 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
       '/sitemap.xml': ['public/sitemap.xml', 'application/xml; charset=utf-8'],
       '/manifest.json': ['public/manifest.json', 'application/manifest+json; charset=utf-8'],
       '/favicon.svg': ['public/favicon.svg', 'image/svg+xml; charset=utf-8'],
-      '/logo.png': ['public/logo.png', 'image/png']
+      '/logo.png': ['public/logo.png', 'image/png'],
+      '/refund': ['public/refund.html', 'text/html; charset=utf-8']
     };
     if (staticSeoMap[reqPathV98]) {
       const [fp, ct] = staticSeoMap[reqPathV98];
