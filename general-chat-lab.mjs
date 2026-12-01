@@ -4734,6 +4734,120 @@ export async function handleGeneralChatApi(req, res) {
       const store = loadUsersStore();
       const action = String(payload.authAction || '').trim();
 
+/* PM_V101_GSI_START */
+      if (action === 'googleAuthConfig') {
+        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+        res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, enabled: Boolean(cid), clientId: cid }));
+        return true;
+      }
+      if (action === 'googleIdTokenLogin') {
+        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+        const idToken = String(payload.credential || payload.idToken || '').trim();
+        const accessToken = String(payload.accessToken || '').trim();
+        if (!cid) {
+          res.writeHead(503, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Google Sign-In is not configured on server.' }));
+          return true;
+        }
+        if (!idToken && !accessToken) {
+          res.writeHead(400, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Missing Google token.' }));
+          return true;
+        }
+        try {
+          let info = null;
+          if (accessToken) {
+            const [tiRes, uiRes] = await Promise.all([
+              fetch('https://www.googleapis.com/oauth2/v3/tokeninfo?access_token=' + encodeURIComponent(accessToken)),
+              fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: 'Bearer ' + accessToken } })
+            ]);
+            const ti = await tiRes.json().catch(() => ({}));
+            const ui = await uiRes.json().catch(() => ({}));
+            const audMatch = ti && (ti.aud === cid || ti.azp === cid);
+            if (tiRes.ok && uiRes.ok && audMatch && ui && ui.email && ui.email_verified !== false) {
+              info = ui;
+            }
+          } else {
+            const gResp = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+            const ti = await gResp.json().catch(() => ({}));
+            if (gResp.ok && ti && ti.email && ti.aud === cid && String(ti.email_verified) !== 'false') {
+              info = ti;
+            }
+          }
+          if (!info || !info.email) {
+            res.writeHead(401, { ...corsHeaders, 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'Google verification failed. Please try again.' }));
+            return true;
+          }
+          const gEmail = String(info.email).toLowerCase().trim();
+          const gName = String(info.name || gEmail.split('@')[0] || 'Pixelmorphic User').trim();
+          const gPic = String(info.picture || '').trim();
+          const isFounder = gEmail === 'pixelmetamorphic@gmail.com';
+          if (!store.users || typeof store.users !== 'object') store.users = {};
+          let uRec = Array.isArray(store.users)
+            ? store.users.find((u) => String(u.email || '').toLowerCase() === gEmail)
+            : store.users[gEmail];
+          const isNewGoogleUser = !uRec;
+          if (!uRec) {
+            uRec = {
+              email: gEmail,
+              displayName: gName,
+              avatarUrl: gPic,
+              authProvider: 'google',
+              plan: isFounder ? 'max' : 'free',
+              planId: isFounder ? 'max' : 'free',
+              planBadge: isFounder ? 'Max' : 'Free',
+              loginCount: 1,
+              createdAt: new Date().toISOString(),
+              lastLoginAt: new Date().toISOString()
+            };
+            if (Array.isArray(store.users)) store.users.push(uRec);
+            else store.users[gEmail] = uRec;
+          } else {
+            uRec.displayName = uRec.displayName || gName;
+            if (gPic) uRec.avatarUrl = gPic;
+            uRec.authProvider = 'google';
+            uRec.loginCount = (Number(uRec.loginCount) || 0) + 1;
+            uRec.lastLoginAt = new Date().toISOString();
+            if (isFounder) { uRec.plan = 'max'; uRec.planId = 'max'; uRec.planBadge = 'Max'; }
+          }
+          saveUsersStore(store);
+          if (isNewGoogleUser && !isFounder && process.env.RESEND_API_KEY) {
+            fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                from: process.env.RESEND_FROM || 'Pixelmorphic AI <noreply@pixelmorphicai.co>',
+                to: ['pixelmetamorphic@gmail.com'],
+                subject: '[Pixelmorphic AI] New Google Sign-In: ' + gEmail,
+                html: '<h3>New User Joined via Google</h3><p><b>Name:</b> ' + gName + '</p><p><b>Gmail:</b> ' + gEmail + '</p><p><b>Plan:</b> Free</p><p><b>Time:</b> ' + new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST</p>'
+              })
+            }).catch(() => {});
+          }
+          const sessionObj = {
+            email: gEmail,
+            displayName: uRec.displayName || gName,
+            avatarUrl: uRec.avatarUrl || gPic,
+            plan: uRec.plan || (isFounder ? 'max' : 'free'),
+            planBadge: uRec.planBadge || (isFounder ? 'Max' : 'Free'),
+            authenticated: true,
+            provider: 'google',
+            isGuest: false,
+            loginAt: new Date().toISOString()
+          };
+          res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ ok: true, user: sessionObj, session: sessionObj }));
+          return true;
+        } catch (err) {
+          res.writeHead(500, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Google verification error: ' + (err?.message || 'unknown') }));
+          return true;
+        }
+      }
+/* PM_V101_GSI_END */
+
+
 /* PM_V1011_TRACK_API_START */
       if (action === 'founderTrackUsers') {
         const reqEmail = String((activeSession && activeSession.email) || payload.email || '').toLowerCase().trim();
@@ -4773,101 +4887,6 @@ export async function handleGeneralChatApi(req, res) {
       }
 /* PM_V1011_TRACK_API_END */
 
-
-/* PM_V101_GSI_START */
-      if (action === 'googleAuthConfig') {
-        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
-        res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-        res.end(JSON.stringify({ ok: true, enabled: Boolean(cid), clientId: cid }));
-        return true;
-      }
-      if (action === 'googleIdTokenLogin') {
-        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
-        const idToken = String(payload.credential || payload.idToken || '').trim();
-        if (!cid) {
-          res.writeHead(503, { ...corsHeaders, 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: 'Google Sign-In is not configured on server.' }));
-          return true;
-        }
-        if (!idToken) {
-          res.writeHead(400, { ...corsHeaders, 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: 'Missing Google credential token.' }));
-          return true;
-        }
-        try {
-          const gResp = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
-          const info = await gResp.json().catch(() => ({}));
-          if (!gResp.ok || !info || !info.email || info.aud !== cid || String(info.email_verified) === 'false') {
-            res.writeHead(401, { ...corsHeaders, 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: false, error: 'Google token verification failed. Please try again.' }));
-            return true;
-          }
-          const gEmail = String(info.email).toLowerCase().trim();
-          const gName = String(info.name || gEmail.split('@')[0] || 'Pixelmorphic User').trim();
-          const gPic = String(info.picture || '').trim();
-          const isFounder = gEmail === 'pixelmetamorphic@gmail.com';
-          if (!store.users || typeof store.users !== 'object') store.users = {};
-          let uRec = Array.isArray(store.users)
-            ? store.users.find((u) => String(u.email || '').toLowerCase() === gEmail)
-            : store.users[gEmail];
-          if (!uRec) {
-            uRec = {
-              email: gEmail,
-              displayName: gName,
-              avatarUrl: gPic,
-              authProvider: 'google',
-              plan: isFounder ? 'max' : 'free',
-              planId: isFounder ? 'max' : 'free',
-              planBadge: isFounder ? 'Max' : 'Free',
-              createdAt: new Date().toISOString(),
-              lastLoginAt: new Date().toISOString()
-            };
-            if (Array.isArray(store.users)) store.users.push(uRec);
-            else store.users[gEmail] = uRec;
-          } else {
-            uRec.displayName = uRec.displayName || gName;
-            if (gPic) uRec.avatarUrl = gPic;
-            uRec.authProvider = 'google';
-            uRec.lastLoginAt = new Date().toISOString();
-            if (isFounder) { uRec.plan = 'max'; uRec.planId = 'max'; uRec.planBadge = 'Max'; }
-          }
-          /* PM_V1011_TRACK_ADDED */
-          const isNewGoogleUser = !uRec.loginCount;
-          uRec.loginCount = (Number(uRec.loginCount) || 0) + 1;
-          saveUsersStore(store);
-          if (isNewGoogleUser && !isFounder && process.env.RESEND_API_KEY) {
-            fetch('https://api.resend.com/emails', {
-              method: 'POST',
-              headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                from: process.env.RESEND_FROM || 'Pixelmorphic AI <noreply@pixelmorphicai.co>',
-                to: ['pixelmetamorphic@gmail.com'],
-                subject: '[Pixelmorphic AI] New Google Sign-In: ' + gEmail,
-                html: '<h3>New User Joined via Google (Zero Password/OTP)</h3><p><b>Name:</b> ' + gName + '</p><p><b>Gmail:</b> ' + gEmail + '</p><p><b>Plan:</b> Free</p><p><b>Time:</b> ' + new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST</p>'
-              })
-            }).catch(() => {});
-          }
-          const sessionObj = {
-            email: gEmail,
-            displayName: uRec.displayName || gName,
-            avatarUrl: uRec.avatarUrl || gPic,
-            plan: uRec.plan || (isFounder ? 'max' : 'free'),
-            planBadge: uRec.planBadge || (isFounder ? 'Max' : 'Free'),
-            authenticated: true,
-            provider: 'google',
-            isGuest: false,
-            loginAt: new Date().toISOString()
-          };
-          res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-          res.end(JSON.stringify({ ok: true, user: sessionObj, session: sessionObj }));
-          return true;
-        } catch (err) {
-          res.writeHead(500, { ...corsHeaders, 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: 'Google verification error: ' + (err?.message || 'unknown') }));
-          return true;
-        }
-      }
-/* PM_V101_GSI_END */
 
 
       if (action === 'getMyQuota') {

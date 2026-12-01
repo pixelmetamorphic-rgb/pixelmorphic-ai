@@ -16167,169 +16167,6 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
 })();
 /* PM_V100_TRUST_END */
 
-/* PM_V101_GSI_UI_START */
-(function(){
-  if (window.__pmV101GsiInit) return;
-  window.__pmV101GsiInit = true;
-  let cachedClientId = '';
-  let gsiInitialized = false;
-  let oneTapPrompted = false;
-  function isUserAuthedV101() {
-    try {
-      for (const k of ['morphic_auth_session_v62', 'pm_session_v85', 'pixelmorphic_session']) {
-        const s = JSON.parse(localStorage.getItem(k) || 'null');
-        if (s && !s.isGuest && (s.email || s.token || s.authenticated === true)) return true;
-      }
-    } catch (_) {}
-    return false;
-  }
-  function loadGsiScript() {
-    return new Promise((resolve) => {
-      if (window.google && window.google.accounts && window.google.accounts.id) return resolve(true);
-      let s = document.getElementById('pm-v101-gsi-script');
-      if (!s) {
-        s = document.createElement('script');
-        s.id = 'pm-v101-gsi-script';
-        s.src = 'https://accounts.google.com/gsi/client';
-        s.async = true;
-        s.defer = true;
-        document.head.appendChild(s);
-      }
-      let tries = 0;
-      const t = setInterval(() => {
-        tries++;
-        if (window.google && window.google.accounts && window.google.accounts.id) {
-          clearInterval(t);
-          resolve(true);
-        } else if (tries > 50) {
-          clearInterval(t);
-          resolve(false);
-        }
-      }, 150);
-    });
-  }
-  async function handleGoogleCredentialResponse(response) {
-    if (!response || !response.credential) return;
-    try {
-      const r = await fetch('/api/research?chatMode=1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ authAction: 'googleIdTokenLogin', credential: response.credential })
-      });
-      const data = await r.json();
-      if (!r.ok || !data.ok || !data.session) {
-        alert((data && data.error) || 'Google Sign-In failed. Please try again.');
-        return;
-      }
-      const sess = data.session;
-      try {
-        localStorage.setItem('morphic_auth_session_v62', JSON.stringify(sess));
-        localStorage.setItem('pm_session_v85', JSON.stringify(sess));
-        localStorage.setItem('pixelmorphic_session', JSON.stringify(sess));
-        sessionStorage.removeItem('morphic_guest_mode_v66');
-        const setKey = 'pm_user_settings_v53';
-        const curSet = JSON.parse(localStorage.getItem(setKey) || '{}');
-        localStorage.setItem(setKey, JSON.stringify({
-          ...curSet,
-          displayName: sess.displayName || curSet.displayName || 'Pixelmorphic User',
-          planBadge: sess.planBadge || 'Free'
-        }));
-      } catch (_) {}
-      document.getElementById('pm-v92-outer-showcase')?.remove();
-      document.getElementById('pm-v88-auth-overlay')?.remove();
-      document.getElementById('mc-lock-screen-overlay')?.remove();
-      window.location.reload();
-    } catch (e) {
-      alert('Network error during Google Sign-In. Please try again.');
-    }
-  }
-  async function ensureGsiReady() {
-    if (!cachedClientId) {
-      try {
-        const r = await fetch('/api/research?chatMode=1', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ authAction: 'googleAuthConfig' })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (d && d.ok && d.clientId) cachedClientId = d.clientId;
-      } catch (_) {}
-    }
-    if (!cachedClientId) return false;
-    const ok = await loadGsiScript();
-    if (!ok) return false;
-    if (!gsiInitialized) {
-      window.google.accounts.id.initialize({
-        client_id: cachedClientId,
-        callback: handleGoogleCredentialResponse,
-        auto_select: false,
-        cancel_on_tap_outside: true
-      });
-      gsiInitialized = true;
-    }
-    return true;
-  }
-  function renderGsiInto(hostEl, widthPx) {
-    if (!hostEl || hostEl.dataset.pm101Rendered === '1') return;
-    hostEl.dataset.pm101Rendered = '1';
-    try {
-      window.google.accounts.id.renderButton(hostEl, {
-        type: 'standard',
-        theme: 'filled_black',
-        size: 'large',
-        text: 'continue_with',
-        shape: 'pill',
-        logo_alignment: 'left',
-        width: widthPx || 280
-      });
-    } catch (_) {
-      hostEl.dataset.pm101Rendered = '0';
-    }
-  }
-  async function mountGoogleButtonsEverywhere() {
-    if (isUserAuthedV101()) return;
-    const ready = await ensureGsiReady();
-    if (!ready) return;
-    // 1) Mount inside Outer Showcase hero CTA area
-    const showcase = document.getElementById('pm-v92-outer-showcase');
-    if (showcase && !showcase.querySelector('#pm101-gsi-showcase-wrap')) {
-      const ctaRow = showcase.querySelector('.pm92-cta-row');
-      if (ctaRow) {
-        const box = document.createElement('div');
-        box.id = 'pm101-gsi-showcase-wrap';
-        box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;margin:-22px auto 34px;';
-        box.innerHTML = '<div style="font-size:11.5px;color:#6ee7b7;font-weight:700;letter-spacing:0.06em;">1-CLICK GOOGLE LOGIN (NO PASSWORD &middot; NO OTP)</div><div id="pm101-gsi-showcase-btn"></div>';
-        ctaRow.insertAdjacentElement('afterend', box);
-        renderGsiInto(box.querySelector('#pm101-gsi-showcase-btn'), 290);
-      }
-    }
-    // 2) Mount inside Sign In / Sign Up Modal
-    const modal = document.getElementById('pm-v88-auth-overlay') || document.getElementById('mc-lock-screen-overlay');
-    if (modal && !modal.querySelector('#pm101-gsi-modal-wrap')) {
-      const card = modal.querySelector('form')?.parentElement || modal.firstElementChild;
-      if (card) {
-        const mbox = document.createElement('div');
-        mbox.id = 'pm101-gsi-modal-wrap';
-        mbox.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 14px;padding:10px 0 12px;border-bottom:1px solid rgba(52,211,153,0.2);';
-        mbox.innerHTML = '<div id="pm101-gsi-modal-btn"></div><div style="font-size:11px;color:#94a3b8;font-weight:600;">or continue with email</div>';
-        const formEl = card.querySelector('form');
-        if (formEl) formEl.insertAdjacentElement('beforebegin', mbox);
-        else card.insertAdjacentElement('afterbegin', mbox);
-        renderGsiInto(mbox.querySelector('#pm101-gsi-modal-btn'), 280);
-      }
-    }
-    // 3) Gentle One-Tap prompt once per page load
-    if (!oneTapPrompted) {
-      oneTapPrompted = true;
-      try { window.google.accounts.id.prompt(); } catch (_) {}
-    }
-  }
-  setInterval(mountGoogleButtonsEverywhere, 900);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountGoogleButtonsEverywhere);
-  else mountGoogleButtonsEverywhere();
-})();
-/* PM_V101_GSI_UI_END */
-
 /* PM_V1011_TRACK_UI_START */
 (function(){
   if (window.__pmV1011TrackUiInit) return;
@@ -16444,3 +16281,180 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   }, 3000);
 })();
 /* PM_V1011_TRACK_UI_END */
+
+/* PM_V101_GSI_UI_START */
+(function(){
+  if (window.__pmV102ClaudeAuthInit) return;
+  window.__pmV102ClaudeAuthInit = true;
+  let cachedClientId = '';
+  const GOOGLE_SVG = '<svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0;"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  function isUserAuthedV102() {
+    try {
+      for (const k of ['morphic_auth_session_v62', 'pm_session_v85', 'pixelmorphic_session']) {
+        const s = JSON.parse(localStorage.getItem(k) || 'null');
+        if (s && !s.isGuest && (s.email || s.token || s.authenticated === true)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function loadGsiScriptV102() {
+    return new Promise((resolve) => {
+      if (window.google && window.google.accounts && window.google.accounts.oauth2) return resolve(true);
+      let s = document.getElementById('pm-v102-gsi-script');
+      if (!s) {
+        s = document.createElement('script');
+        s.id = 'pm-v102-gsi-script';
+        s.src = 'https://accounts.google.com/gsi/client';
+        s.async = true;
+        s.defer = true;
+        document.head.appendChild(s);
+      }
+      let tries = 0;
+      const t = setInterval(() => {
+        tries++;
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          clearInterval(t);
+          resolve(true);
+        } else if (tries > 55) {
+          clearInterval(t);
+          resolve(false);
+        }
+      }, 140);
+    });
+  }
+  async function getClientIdV102() {
+    if (cachedClientId) return cachedClientId;
+    try {
+      const r = await fetch('/api/research?chatMode=1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ authAction: 'googleAuthConfig' })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (d && d.ok && d.clientId) cachedClientId = d.clientId;
+    } catch (_) {}
+    return cachedClientId;
+  }
+  async function completeGoogleLoginV102(payloadObj, btnEl) {
+    try {
+      if (btnEl) { btnEl.disabled = true; btnEl.style.opacity = '0.75'; }
+      const r = await fetch('/api/research?chatMode=1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ authAction: 'googleIdTokenLogin', ...payloadObj })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok || !data.session) {
+        alert((data && data.error) || 'Google Sign-In failed. Please try again.');
+        if (btnEl) { btnEl.disabled = false; btnEl.style.opacity = '1'; }
+        return;
+      }
+      const sess = data.session;
+      try {
+        localStorage.setItem('morphic_auth_session_v62', JSON.stringify(sess));
+        localStorage.setItem('pm_session_v85', JSON.stringify(sess));
+        localStorage.setItem('pixelmorphic_session', JSON.stringify(sess));
+        sessionStorage.removeItem('morphic_guest_mode_v66');
+        const setKey = 'pm_user_settings_v53';
+        const curSet = JSON.parse(localStorage.getItem(setKey) || '{}');
+        localStorage.setItem(setKey, JSON.stringify({
+          ...curSet,
+          displayName: sess.displayName || curSet.displayName || 'Pixelmorphic User',
+          planBadge: sess.planBadge || 'Free'
+        }));
+      } catch (_) {}
+      document.getElementById('pm-v92-outer-showcase')?.remove();
+      document.getElementById('pm-v88-auth-overlay')?.remove();
+      document.getElementById('mc-lock-screen-overlay')?.remove();
+      window.location.reload();
+    } catch (e) {
+      alert('Network error during Google Sign-In. Please try again.');
+      if (btnEl) { btnEl.disabled = false; btnEl.style.opacity = '1'; }
+    }
+  }
+  window.triggerPixelmorphicGooglePopup = async function(btnEl) {
+    const cid = await getClientIdV102();
+    if (!cid) {
+      alert('Google Sign-In is still initializing. Please verify GOOGLE_CLIENT_ID in Railway Variables.');
+      return;
+    }
+    const ok = await loadGsiScriptV102();
+    if (!ok) {
+      alert('Could not load Google Sign-In script. Please check your internet connection or disable ad-blocker.');
+      return;
+    }
+    const tokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: cid,
+      scope: 'openid email profile',
+      prompt: 'select_account',
+      callback: (resp) => {
+        if (resp && resp.access_token) {
+          completeGoogleLoginV102({ accessToken: resp.access_token }, btnEl);
+        }
+      }
+    });
+    tokenClient.requestAccessToken();
+  };
+  function makeClaudeGoogleBtn(id) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.style.cssText = 'width:100%;height:46px;padding:0 16px;border-radius:11px;border:1px solid rgba(255,255,255,0.18);background:#171c19;color:#f8fafc;font-family:Inter,system-ui,sans-serif;font-size:14.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:background 0.15s,border-color 0.15s;';
+    b.innerHTML = GOOGLE_SVG + '<span>Continue with Google</span>';
+    b.onmouseenter = () => { b.style.background = '#1f2823'; b.style.borderColor = 'rgba(52,211,153,0.45)'; };
+    b.onmouseleave = () => { b.style.background = '#171c19'; b.style.borderColor = 'rgba(255,255,255,0.18)'; };
+    b.onclick = () => window.triggerPixelmorphicGooglePopup(b);
+    return b;
+  }
+  function applyClaudeAuthUX() {
+    if (isUserAuthedV102()) return;
+    // 1) Upgrade Outer Showcase hero into Claude-style clean 2-button Auth Box
+    const showcase = document.getElementById('pm-v92-outer-showcase');
+    if (showcase && !showcase.querySelector('#pm102-claude-card')) {
+      const ctaRow = showcase.querySelector('.pm92-cta-row');
+      if (ctaRow) {
+        ctaRow.style.display = 'none';
+        const card = document.createElement('div');
+        card.id = 'pm102-claude-card';
+        card.style.cssText = 'max-width:420px;width:100%;margin:0 auto 34px;padding:24px;border-radius:20px;border:1px solid rgba(255,255,255,0.12);background:rgba(10,18,15,0.92);box-shadow:0 20px 50px rgba(0,0,0,0.48);text-align:center;';
+        card.innerHTML = '<div id="pm102-google-slot"></div>'
+          + '<div style="margin:14px 0;font-size:11.5px;font-weight:700;letter-spacing:0.1em;color:#94a3b8;">OR</div>'
+          + '<button type="button" id="pm102-email-btn" style="width:100%;height:46px;padding:0 16px;border-radius:11px;border:none;background:#f8fafc;color:#090d0b;font-size:14.5px;font-weight:700;cursor:pointer;">Continue with email</button>'
+          + '<p style="margin:14px 0 0;font-size:11.5px;line-height:1.5;color:#94a3b8;">By continuing, you acknowledge Pixelmorphic AI&#39;s <a href="/privacy" style="color:#d1fae5;text-decoration:underline;">Privacy Policy</a> and <a href="/terms" style="color:#d1fae5;text-decoration:underline;">Terms of Service</a>.</p>'
+          + '<button type="button" id="pm102-guest-link" style="margin-top:14px;background:transparent;border:none;color:#6ee7b7;font-size:12.5px;font-weight:700;cursor:pointer;">Explore Workspace as Guest &rarr;</button>';
+        ctaRow.insertAdjacentElement('afterend', card);
+        card.querySelector('#pm102-google-slot').appendChild(makeClaudeGoogleBtn('pm102-showcase-google-btn'));
+        card.querySelector('#pm102-email-btn').onclick = () => {
+          if (typeof window.openPixelmorphicAuthModal === 'function') window.openPixelmorphicAuthModal('signin');
+        };
+        card.querySelector('#pm102-guest-link').onclick = () => {
+          try { sessionStorage.setItem('pm_v92_guest_entered', '1'); } catch (_) {}
+          showcase.remove();
+        };
+      }
+    }
+    // 2) Mount identical crisp Claude-style Google button inside Sign In / Sign Up Modal
+    const modal = document.getElementById('pm-v88-auth-overlay') || document.getElementById('mc-lock-screen-overlay');
+    if (modal && !modal.querySelector('#pm102-modal-google-wrap')) {
+      modal.querySelector('#pm101-gsi-modal-wrap')?.remove();
+      const targetAnchor = modal.querySelector('form') || modal.querySelector('input')?.closest('div') || modal.firstElementChild;
+      if (targetAnchor && targetAnchor.parentElement) {
+        const wrap = document.createElement('div');
+        wrap.id = 'pm102-modal-google-wrap';
+        wrap.style.cssText = 'width:100%;margin:12px 0 14px;display:flex;flex-direction:column;align-items:center;gap:10px;';
+        wrap.appendChild(makeClaudeGoogleBtn('pm102-modal-google-btn'));
+        const orDiv = document.createElement('div');
+        orDiv.style.cssText = 'font-size:11px;font-weight:700;letter-spacing:0.1em;color:#94a3b8;';
+        orDiv.textContent = 'OR CONTINUE WITH EMAIL';
+        wrap.appendChild(orDiv);
+        targetAnchor.insertAdjacentElement('beforebegin', wrap);
+      }
+    }
+  }
+  getClientIdV102();
+  loadGsiScriptV102();
+  setInterval(applyClaudeAuthUX, 700);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyClaudeAuthUX);
+  else applyClaudeAuthUX();
+})();
+/* PM_V101_GSI_UI_END */
