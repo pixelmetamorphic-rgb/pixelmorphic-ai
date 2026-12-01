@@ -4825,9 +4825,16 @@ export async function handleGeneralChatApi(req, res) {
               })
             }).catch(() => {});
           }
+          const sessionToken = createServerSession(uRec);
+          const initialsVal = (typeof computeInitials === 'function')
+            ? computeInitials(uRec.displayName || gName, gEmail)
+            : (gName.slice(0, 2).toUpperCase() || 'PM');
           const sessionObj = {
+            token: sessionToken,
             email: gEmail,
             displayName: uRec.displayName || gName,
+            initials: uRec.initials || initialsVal,
+            avatarBg: uRec.avatarBg || 'linear-gradient(135deg, #10b981, #059669)',
             avatarUrl: uRec.avatarUrl || gPic,
             plan: uRec.plan || (isFounder ? 'max' : 'free'),
             planBadge: uRec.planBadge || (isFounder ? 'Max' : 'Free'),
@@ -4837,7 +4844,7 @@ export async function handleGeneralChatApi(req, res) {
             loginAt: new Date().toISOString()
           };
           res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-          res.end(JSON.stringify({ ok: true, user: sessionObj, session: sessionObj }));
+          res.end(JSON.stringify({ ok: true, token: sessionToken, user: sessionObj, session: sessionObj }));
           return true;
         } catch (err) {
           res.writeHead(500, { ...corsHeaders, 'Content-Type': 'application/json' });
