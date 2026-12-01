@@ -425,6 +425,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -17589,7 +17590,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
           <div id="pm-v88-google-slot" style="display:flex;justify-content:center;min-height:44px;margin-bottom:14px;"></div>
           <div style="display:flex;align-items:center;gap:10px;margin:14px 0;">
             <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
-            <span style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">or continue with email</span>
+            <span style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;">Instant Google Login above (No Password / No OTP) &mdash; or use Email below</span>
             <div style="flex:1;height:1px;background:rgba(255,255,255,0.1);"></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#060a09;padding:4px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);margin-bottom:14px;">
@@ -19358,7 +19359,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         const box = document.createElement('div');
         box.id = 'pm101-gsi-showcase-wrap';
         box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;margin:-22px auto 34px;';
-        box.innerHTML = '<div style="font-size:11.5px;color:#6ee7b7;font-weight:700;letter-spacing:0.06em;">OR CONTINUE INSTANTLY</div><div id="pm101-gsi-showcase-btn"></div>';
+        box.innerHTML = '<div style="font-size:11.5px;color:#6ee7b7;font-weight:700;letter-spacing:0.06em;">1-CLICK GOOGLE LOGIN (NO PASSWORD &middot; NO OTP)</div><div id="pm101-gsi-showcase-btn"></div>';
         ctaRow.insertAdjacentElement('afterend', box);
         renderGsiInto(box.querySelector('#pm101-gsi-showcase-btn'), 290);
       }
@@ -19389,3 +19390,119 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else mountGoogleButtonsEverywhere();
 })();
 /* PM_V101_GSI_UI_END */
+
+/* PM_V1011_TRACK_UI_START */
+(function(){
+  if (window.__pmV1011TrackUiInit) return;
+  window.__pmV1011TrackUiInit = true;
+  function getFounderEmailV1011() {
+    try {
+      for (const k of ['morphic_auth_session_v62', 'pm_session_v85', 'pixelmorphic_session']) {
+        const s = JSON.parse(localStorage.getItem(k) || 'null');
+        if (s && s.email) return String(s.email).toLowerCase().trim();
+      }
+    } catch (_) {}
+    return '';
+  }
+  window.openFounderGoogleMailTracker = async function() {
+    document.getElementById('pm-v1011-tracker-modal')?.remove();
+    const res = await fetch('/api/research?chatMode=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ authAction: 'founderTrackUsers', email: getFounderEmailV1011() })
+    }).then((r) => r.json()).catch(() => ({ ok: false }));
+    const allUsers = (res && res.users) || [];
+    const stats = (res && res.stats) || { total: 0, google: 0, paid: 0, today: 0 };
+    let filterMode = 'all';
+    let searchQ = '';
+    const overlay = document.createElement('div');
+    overlay.id = 'pm-v1011-tracker-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483638;background:rgba(2,10,7,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;';
+    function fmtIst(iso) {
+      if (!iso) return '-';
+      try { return new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return iso; }
+    }
+    function render() {
+      const filtered = allUsers.filter((u) => {
+        if (filterMode === 'google' && !(u.provider === 'google' || u.email.endsWith('@gmail.com'))) return false;
+        if (filterMode === 'paid' && u.plan === 'free') return false;
+        if (searchQ && !((u.email + ' ' + u.displayName).toLowerCase().includes(searchQ))) return false;
+        return true;
+      });
+      overlay.innerHTML = `
+        <div style="width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:18px;padding:18px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">FOUNDER ANALYTICS</div>
+              <h3 style="margin:2px 0 0;font-size:19px;color:#ffffff;">Google Mail &amp; Users Tracker</h3>
+            </div>
+            <button id="pm1011-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;">
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.22);"><div style="font-size:11px;color:#a7f3d0;">Total Users</div><div style="font-size:20px;font-weight:900;color:#fff;">${stats.total}</div></div>
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.22);"><div style="font-size:11px;color:#a7f3d0;">Google / Gmail</div><div style="font-size:20px;font-weight:900;color:#34d399;">${stats.google}</div></div>
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.22);"><div style="font-size:11px;color:#a7f3d0;">Paid Users</div><div style="font-size:20px;font-weight:900;color:#fbbf24;">${stats.paid}</div></div>
+            <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.22);"><div style="font-size:11px;color:#a7f3d0;">Joined Today</div><div style="font-size:20px;font-weight:900;color:#6ee7b7;">${stats.today}</div></div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+            <button data-pm1011-f="all" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'all' ? '#10b981' : 'transparent'};color:${filterMode === 'all' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">All (${allUsers.length})</button>
+            <button data-pm1011-f="google" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'google' ? '#10b981' : 'transparent'};color:${filterMode === 'google' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">Google / Gmail</button>
+            <button data-pm1011-f="paid" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'paid' ? '#10b981' : 'transparent'};color:${filterMode === 'paid' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">Paid</button>
+            <input id="pm1011-search" type="text" value="${searchQ}" placeholder="Search email or name..." style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid rgba(52,211,153,0.3);background:#03120c;color:#fff;font-size:12.5px;" />
+            <button id="pm1011-csv" style="padding:7px 12px;border-radius:9px;border:none;background:#10b981;color:#02140d;font-weight:800;font-size:12px;cursor:pointer;">Export CSV</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${filtered.length ? filtered.map((u) => `
+              <div style="padding:10px 12px;border-radius:12px;border:1px solid rgba(52,211,153,0.18);background:rgba(4,16,12,0.85);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${u.avatarUrl ? `<img src="${u.avatarUrl}" alt="" style="width:32px;height:32px;border-radius:999px;object-fit:cover;" />` : `<div style="width:32px;height:32px;border-radius:999px;background:#0c3b29;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#6ee7b7;">${(u.displayName || 'U').slice(0,2).toUpperCase()}</div>`}
+                  <div>
+                    <div style="font-size:13px;font-weight:800;color:#fff;">${u.displayName} <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:${u.provider === 'google' ? 'rgba(59,130,246,0.22)' : 'rgba(16,185,129,0.18)'};color:${u.provider === 'google' ? '#93c5fd' : '#6ee7b7'};">${String(u.provider).toUpperCase()}</span></div>
+                    <div style="font-size:12px;color:#a7f3d0;">${u.email}</div>
+                  </div>
+                </div>
+                <div style="text-align:right;font-size:11.5px;color:#94a3b8;">
+                  <div><b style="color:#34d399;">${u.planBadge}</b> &middot; Logins: <b>${u.loginCount}</b></div>
+                  <div>Last: ${fmtIst(u.lastLoginAt)}</div>
+                </div>
+              </div>
+            `).join('') : '<div style="font-size:13px;color:#94a3b8;padding:12px 0;">No matching users found.</div>'}
+          </div>
+        </div>
+      `;
+      overlay.querySelector('#pm1011-close').onclick = () => overlay.remove();
+      overlay.querySelectorAll('[data-pm1011-f]').forEach((b) => {
+        b.onclick = () => { filterMode = b.getAttribute('data-pm1011-f'); render(); };
+      });
+      const sInp = overlay.querySelector('#pm1011-search');
+      if (sInp) sInp.oninput = (e) => { searchQ = e.target.value.toLowerCase(); render(); };
+      overlay.querySelector('#pm1011-csv')?.addEventListener('click', () => {
+        const rows = [['Name', 'Email', 'Provider', 'Plan', 'Logins', 'Joined', 'LastLogin'], ...filtered.map((u) => [u.displayName, u.email, u.provider, u.planBadge, u.loginCount, u.createdAt, u.lastLoginAt])];
+        const csv = rows.map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('
+');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'pixelmorphic-users-gmail.csv';
+        a.click();
+      });
+    }
+    document.body.appendChild(overlay);
+    render();
+  };
+  setInterval(() => {
+    const isFounder = getFounderEmailV1011() === 'pixelmetamorphic@gmail.com';
+    let btn = document.getElementById('pm-v1011-founder-users-pill');
+    if (isFounder && !btn) {
+      btn = document.createElement('button');
+      btn.id = 'pm-v1011-founder-users-pill';
+      btn.textContent = 'Users & Gmail';
+      btn.style.cssText = 'position:fixed;right:118px;bottom:14px;z-index:99990;padding:8px 13px;border-radius:999px;border:1px solid rgba(52,211,153,0.45);background:#07261b;color:#6ee7b7;font-weight:800;font-size:12px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,0.45);';
+      btn.onclick = () => window.openFounderGoogleMailTracker();
+      document.body.appendChild(btn);
+    } else if (!isFounder && btn) {
+      btn.remove();
+    }
+  }, 3000);
+})();
+/* PM_V1011_TRACK_UI_END */

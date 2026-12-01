@@ -4734,6 +4734,46 @@ export async function handleGeneralChatApi(req, res) {
       const store = loadUsersStore();
       const action = String(payload.authAction || '').trim();
 
+/* PM_V1011_TRACK_API_START */
+      if (action === 'founderTrackUsers') {
+        const reqEmail = String((activeSession && activeSession.email) || payload.email || '').toLowerCase().trim();
+        if (reqEmail !== 'pixelmetamorphic@gmail.com') {
+          res.writeHead(403, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Founder admin access required.' }));
+          return true;
+        }
+        const rawList = Array.isArray(store.users) ? store.users : Object.values(store.users || {});
+        const todayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+        const users = rawList
+          .filter((u) => u && u.email)
+          .map((u) => ({
+            email: String(u.email).toLowerCase(),
+            displayName: u.displayName || String(u.email).split('@')[0],
+            avatarUrl: u.avatarUrl || '',
+            provider: u.authProvider || (u.passwordHash ? 'email' : 'otp'),
+            plan: u.plan || u.planId || 'free',
+            planBadge: u.planBadge || 'Free',
+            loginCount: Number(u.loginCount) || 1,
+            createdAt: u.createdAt || '',
+            lastLoginAt: u.lastLoginAt || u.createdAt || ''
+          }))
+          .sort((a, b) => String(b.lastLoginAt).localeCompare(String(a.lastLoginAt)));
+        const stats = {
+          total: users.length,
+          google: users.filter((u) => u.provider === 'google' || u.email.endsWith('@gmail.com')).length,
+          paid: users.filter((u) => u.plan !== 'free' && u.email !== 'pixelmetamorphic@gmail.com').length,
+          today: users.filter((u) => {
+            if (!u.createdAt) return false;
+            try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(u.createdAt)) === todayIst; } catch (_) { return false; }
+          }).length
+        };
+        res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, stats, users }));
+        return true;
+      }
+/* PM_V1011_TRACK_API_END */
+
+
 /* PM_V101_GSI_START */
       if (action === 'googleAuthConfig') {
         const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
@@ -4791,7 +4831,22 @@ export async function handleGeneralChatApi(req, res) {
             uRec.lastLoginAt = new Date().toISOString();
             if (isFounder) { uRec.plan = 'max'; uRec.planId = 'max'; uRec.planBadge = 'Max'; }
           }
+          /* PM_V1011_TRACK_ADDED */
+          const isNewGoogleUser = !uRec.loginCount;
+          uRec.loginCount = (Number(uRec.loginCount) || 0) + 1;
           saveUsersStore(store);
+          if (isNewGoogleUser && !isFounder && process.env.RESEND_API_KEY) {
+            fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                from: process.env.RESEND_FROM || 'Pixelmorphic AI <noreply@pixelmorphicai.co>',
+                to: ['pixelmetamorphic@gmail.com'],
+                subject: '[Pixelmorphic AI] New Google Sign-In: ' + gEmail,
+                html: '<h3>New User Joined via Google (Zero Password/OTP)</h3><p><b>Name:</b> ' + gName + '</p><p><b>Gmail:</b> ' + gEmail + '</p><p><b>Plan:</b> Free</p><p><b>Time:</b> ' + new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST</p>'
+              })
+            }).catch(() => {});
+          }
           const sessionObj = {
             email: gEmail,
             displayName: uRec.displayName || gName,
