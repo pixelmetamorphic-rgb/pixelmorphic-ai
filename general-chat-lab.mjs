@@ -4734,6 +4734,87 @@ export async function handleGeneralChatApi(req, res) {
       const store = loadUsersStore();
       const action = String(payload.authAction || '').trim();
 
+/* PM_V101_GSI_START */
+      if (action === 'googleAuthConfig') {
+        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+        res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, enabled: Boolean(cid), clientId: cid }));
+        return true;
+      }
+      if (action === 'googleIdTokenLogin') {
+        const cid = String(process.env.GOOGLE_CLIENT_ID || '').trim();
+        const idToken = String(payload.credential || payload.idToken || '').trim();
+        if (!cid) {
+          res.writeHead(503, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Google Sign-In is not configured on server.' }));
+          return true;
+        }
+        if (!idToken) {
+          res.writeHead(400, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Missing Google credential token.' }));
+          return true;
+        }
+        try {
+          const gResp = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(idToken));
+          const info = await gResp.json().catch(() => ({}));
+          if (!gResp.ok || !info || !info.email || info.aud !== cid || String(info.email_verified) === 'false') {
+            res.writeHead(401, { ...corsHeaders, 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'Google token verification failed. Please try again.' }));
+            return true;
+          }
+          const gEmail = String(info.email).toLowerCase().trim();
+          const gName = String(info.name || gEmail.split('@')[0] || 'Pixelmorphic User').trim();
+          const gPic = String(info.picture || '').trim();
+          const isFounder = gEmail === 'pixelmetamorphic@gmail.com';
+          if (!store.users || typeof store.users !== 'object') store.users = {};
+          let uRec = Array.isArray(store.users)
+            ? store.users.find((u) => String(u.email || '').toLowerCase() === gEmail)
+            : store.users[gEmail];
+          if (!uRec) {
+            uRec = {
+              email: gEmail,
+              displayName: gName,
+              avatarUrl: gPic,
+              authProvider: 'google',
+              plan: isFounder ? 'max' : 'free',
+              planId: isFounder ? 'max' : 'free',
+              planBadge: isFounder ? 'Max' : 'Free',
+              createdAt: new Date().toISOString(),
+              lastLoginAt: new Date().toISOString()
+            };
+            if (Array.isArray(store.users)) store.users.push(uRec);
+            else store.users[gEmail] = uRec;
+          } else {
+            uRec.displayName = uRec.displayName || gName;
+            if (gPic) uRec.avatarUrl = gPic;
+            uRec.authProvider = 'google';
+            uRec.lastLoginAt = new Date().toISOString();
+            if (isFounder) { uRec.plan = 'max'; uRec.planId = 'max'; uRec.planBadge = 'Max'; }
+          }
+          saveUsersStore(store);
+          const sessionObj = {
+            email: gEmail,
+            displayName: uRec.displayName || gName,
+            avatarUrl: uRec.avatarUrl || gPic,
+            plan: uRec.plan || (isFounder ? 'max' : 'free'),
+            planBadge: uRec.planBadge || (isFounder ? 'Max' : 'Free'),
+            authenticated: true,
+            provider: 'google',
+            isGuest: false,
+            loginAt: new Date().toISOString()
+          };
+          res.writeHead(200, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ ok: true, user: sessionObj, session: sessionObj }));
+          return true;
+        } catch (err) {
+          res.writeHead(500, { ...corsHeaders, 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'Google verification error: ' + (err?.message || 'unknown') }));
+          return true;
+        }
+      }
+/* PM_V101_GSI_END */
+
+
       if (action === 'getMyQuota') {
         if (!activeSession) { res.writeHead(200,{...corsHeaders,'Content-Type':'application/json','Cache-Control':'no-store, no-cache, must-revalidate'}); res.end(JSON.stringify({ok:true,authenticated:false,isAdmin:false,plan:PM_PLANS.free,usage:{chatToday:0,deepWeek:0,imgMonth:0,codeMonth:0}})); return; }
         const u = (store.users||[]).find(x=>String(x.email||'').toLowerCase()===activeSession.email);
