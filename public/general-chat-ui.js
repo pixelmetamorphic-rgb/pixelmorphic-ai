@@ -16417,8 +16417,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       if (sInp) sInp.oninput = (e) => { searchQ = e.target.value.toLowerCase(); render(); };
       overlay.querySelector('#pm1011-csv')?.addEventListener('click', () => {
         const rows = [['Name', 'Email', 'Provider', 'Plan', 'Logins', 'Joined', 'LastLogin'], ...filtered.map((u) => [u.displayName, u.email, u.provider, u.planBadge, u.loginCount, u.createdAt, u.lastLoginAt])];
-        const csv = rows.map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('
-');
+        const csv = rows.map((r) => r.map((v) => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
         const blob = new Blob([csv], { type: 'text/csv' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
