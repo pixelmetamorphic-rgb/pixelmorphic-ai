@@ -16434,10 +16434,23 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       }
     }
     // 2) Mount identical crisp Claude-style Google button inside Sign In / Sign Up Modal
-    const modal = document.getElementById('pm-v88-auth-overlay') || document.getElementById('mc-lock-screen-overlay');
+    let modal = document.getElementById('pm-v88-auth-overlay') || document.getElementById('mc-lock-screen-overlay');
+    if (!modal) {
+      for (const el of document.querySelectorAll('div')) {
+        if (el.id === 'pm-v92-outer-showcase') continue;
+        const st = getComputedStyle(el);
+        if (st.position === 'fixed' && (el.textContent || '').includes('Welcome to Pixelmorphic AI')) {
+          modal = el;
+          break;
+        }
+      }
+    }
     if (modal && !modal.querySelector('#pm102-modal-google-wrap')) {
       modal.querySelector('#pm101-gsi-modal-wrap')?.remove();
-      const targetAnchor = modal.querySelector('form') || modal.querySelector('input')?.closest('div') || modal.firstElementChild;
+      modal.querySelectorAll('div, p, span').forEach(n => {
+        if (n.children.length === 0 && /INSTANT GOOGLE LOGIN ABOVE/i.test(n.textContent || '')) n.style.display = 'none';
+      });
+      const subEl = Array.from(modal.querySelectorAll('p, div')).find(n => n.children.length === 0 && /Sign in to continue|Create your account/i.test(n.textContent || '')); const targetAnchor = subEl ? subEl.nextElementSibling : (modal.querySelector('form') || modal.querySelector('input')?.closest('div') || modal.firstElementChild);
       if (targetAnchor && targetAnchor.parentElement) {
         const wrap = document.createElement('div');
         wrap.id = 'pm102-modal-google-wrap';
