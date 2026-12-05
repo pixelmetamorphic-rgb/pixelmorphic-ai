@@ -4738,6 +4738,13 @@ export async function handleGeneralChatApi(req, res) {
         if (!activeSession || !activeSession.email) {
           return sendEd(401, { ok: false, error: 'Please sign in to use Pixelmorphic AI Image Editor.' });
         }
+        /* PM_V1072_EDIT_QUOTA */
+        if (typeof checkAndConsumeQuota === 'function') {
+          const qRes = checkAndConsumeQuota(activeSession.email, 'image', 1, { isHd: false });
+          if (qRes && !qRes.allowed) {
+            return sendEd(429, { ok: false, error: qRes.error || 'Monthly image limit reached. Upgrade your plan for more AI photo edits.' });
+          }
+        }
         const editPrompt = String(payload.prompt || '').trim();
         const imageData = String(payload.imageUrl || payload.imageDataUrl || '').trim();
         if (!editPrompt || !imageData) {
