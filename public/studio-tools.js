@@ -441,6 +441,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -20237,18 +20238,19 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     }
   }
   function mountV107Buttons() {
-    // 1) Sidebar "AI Image Editor" button right below Image Studio
-    const aside = document.querySelector('aside, .mc-sidebar, nav');
-    if (aside && !document.getElementById('pm107-side-img-edit')) {
-      const imgNav = Array.from(aside.querySelectorAll('button, a')).find((el) => /Image Studio/i.test(el.textContent || ''));
-      if (imgNav && imgNav.parentElement) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.id = 'pm107-side-img-edit';
-        b.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.28);background:rgba(16,185,129,0.12);color:#6ee7b7;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left;';
-        b.innerHTML = '<span>AI Image Editor</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:#10b981;color:#02140d;font-weight:900;">NEW</span>';
-        b.onclick = () => window.openPixelmorphicImageEditor('');
-        imgNav.insertAdjacentElement('afterend', b);
+    // 1) Mount "AI Photo Editor" button directly INSIDE Image Studio (keep sidebar clean)
+    document.getElementById('pm107-side-img-edit')?.remove();
+    const imgInput = document.getElementById('mc-img-studio-input');
+    const isImgView = Boolean(imgInput) || /image/i.test(window.location.hash || '');
+    if (isImgView && imgInput) {
+      const host = imgInput.closest('#mc-composer-box, .mc-composer, .mc-composer-box') || imgInput.parentElement;
+      if (host && !document.getElementById('pm107-instudio-edit-btn')) {
+        const bar = document.createElement('div');
+        bar.id = 'pm107-instudio-edit-wrap';
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;';
+        bar.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--pm-muted,#6ee7b7);">Generate new HD visuals below or edit any existing photo with AI</span><button type="button" id="pm107-instudio-edit-btn" style="padding:7px 14px;border-radius:999px;border:none;background:var(--pm-accent,#10b981);color:#02140d;font-weight:800;font-size:12px;cursor:pointer;">AI Photo Editor</button>';
+        host.insertAdjacentElement('beforebegin', bar);
+        bar.querySelector('#pm107-instudio-edit-btn').onclick = () => window.openPixelmorphicImageEditor('');
       }
     }
     // 2) Code Studio "Publish Live Link" pill when inside Code Studio route
