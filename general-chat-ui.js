@@ -4097,7 +4097,7 @@ window.__pmEscHtmlV106 = function(s) {
     const fontZoom = cfg.fontScale === 'small' ? '13.8px' : cfg.fontScale === 'large' ? '16.5px' : '15px';
     const cardPad = cfg.compactCards ? '15px 18px 13px' : '22px 26px 18px';
     const scrollDisplay = cfg.showScrollButtons === false ? 'none !important' : 'flex';
-    const isIronOrCyber = cfg.themeMode === 'iron' || cfg.themeMode === 'cyber';
+    const isIronOrCyber = cfg.themeMode === 'cyber';
 
     tagSidebarButtonsForMechanicalTheme(isIronOrCyber);
     setTimeout(() => tagSidebarButtonsForMechanicalTheme(isIronOrCyber), 120);
@@ -5301,7 +5301,7 @@ window.__pmEscHtmlV106 = function(s) {
         <span style="font-size:11px;color:#94a3b8;font-weight:600;">Theme:</span>
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
           <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'emerald' ? 'active' : ''}" data-quick-theme="emerald" title="Emerald Studio">🌿 Emerald</button>
-          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'iron' ? 'active' : ''}" data-quick-theme="iron" title="Mechanical Iron-Tech HUD">⚙️ Iron</button>
+          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'iron' ? 'active' : ''}" data-quick-theme="iron" title="Warm Cream & Orange">Warm Cream</button>
           <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'dark' ? 'active' : ''}" data-quick-theme="dark" title="Midnight Dark">🌙 Dark</button>
           <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'light' ? 'active' : ''}" data-quick-theme="light" title="Pure Light">☀️ Light</button>
         </div>
@@ -12993,7 +12993,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         clearInterval(codeTimer);
         stopLiveCodingAnimation();
         isCodeRunning = false;
-        if (sendBtn) sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'iron' || state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
+        if (sendBtn) sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
         return;
       }
 
@@ -13105,7 +13105,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         stopLiveCodingAnimation();
         isCodeRunning = false;
         if (sendBtn) {
-          sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'iron' || state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
+          sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
           sendBtn.title = 'Build / Update App';
         }
       }
@@ -13754,7 +13754,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       </button>
     `;
 
-    tagSidebarButtonsForMechanicalTheme(state.userSettings && (state.userSettings.themeMode === 'iron' || state.userSettings.themeMode === 'cyber'));
+    tagSidebarButtonsForMechanicalTheme(state.userSettings && (state.userSettings.themeMode === 'cyber'));
     document.getElementById('mc-profile-pill-btn')?.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -14791,7 +14791,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     try {
       if (!localStorage.getItem('pm_v90_obsidian_emerald_v1')) {
         const cfg = state.userSettings || loadUserSettings();
-        if (cfg && (!cfg.themeMode || cfg.themeMode === 'iron' || cfg.themeMode === 'cyber')) {
+        if (cfg && (!cfg.themeMode || cfg.themeMode === 'cyber')) {
           cfg.themeMode = 'emerald';
           cfg.accentColor = '#10b981';
           localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(cfg));
@@ -16479,7 +16479,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     dark:    { bg: '#181715', sidebar: '#131210', surface: '#21201d', elevated: '#2b2926', text: '#f5f3ef', muted: '#a39e93', border: 'rgba(255,255,255,0.09)', btnBg: 'rgba(255,255,255,0.06)', btnText: '#f5f3ef', isLight: false },
     oled:    { bg: '#000000', sidebar: '#000000', surface: '#0a0a0b', elevated: '#141416', text: '#fafafa', muted: '#8a8a90', border: 'rgba(255,255,255,0.11)', btnBg: 'rgba(255,255,255,0.07)', btnText: '#fafafa', isLight: false },
     light:   { bg: '#fbfbfa', sidebar: '#f4f4f2', surface: '#ffffff', elevated: '#f4f4f2', text: '#111113', muted: '#64666e', border: 'rgba(17,17,19,0.10)', btnBg: '#f1f1ef', btnText: '#111113', isLight: true },
-    iron:    { bg: '#090c12', sidebar: '#06080d', surface: '#10151f', elevated: '#182030', text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,0.14)', btnBg: 'rgba(148,163,184,0.08)', btnText: '#e2e8f0', isLight: false },
+    iron:    { bg: '#FAF9F5', sidebar: '#F2EFE9', surface: '#FFFFFF', elevated: '#FFFFFF', text: '#292524', muted: '#78716C', border: 'rgba(41,37,36,0.11)', btnBg: '#EDE9E0', btnText: '#292524', accentOverride: '#D97757', isLight: true },
     cyber:   { bg: '#121018', sidebar: '#0d0b12', surface: '#191622', elevated: '#231f2f', text: '#f5f3ff', muted: '#a7a1ba', border: 'rgba(196,181,253,0.14)', btnBg: 'rgba(196,181,253,0.08)', btnText: '#ede9fe', isLight: false }
   };
   function injectV105CSS() {
@@ -16590,7 +16590,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       const accent = (raw && raw.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(raw.accentColor)) ? raw.accentColor : '#10b981';
       const pal = THEME_PALETTES[mode];
       const root = document.documentElement;
-      root.style.setProperty('--pm-accent', accent);
+      root.style.setProperty('--pm-accent', pal.accentOverride || accent);
       root.style.setProperty('--pm-bg', pal.bg);
       root.style.setProperty('--pm-surface', pal.surface);
       root.style.setProperty('--pm-text', pal.text);
@@ -17353,3 +17353,63 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   document.head.appendChild(st);
 })();
 /* PM_V109_BRANDSTACK_END */
+
+/* PM_V1091_LIGHTCREAM_START */
+(function(){
+  if (document.getElementById('pm-v1091-lightcream-css')) return;
+  const st = document.createElement('style');
+  st.id = 'pm-v1091-lightcream-css';
+  st.textContent = `
+    body.pm-v105-light aside,
+    body.pm-v105-light .mc-sidebar {
+      background: var(--pm-sidebar, #f4f4f2) !important;
+      color: var(--pm-text, #111113) !important;
+    }
+    body.pm-v105-light aside *,
+    body.pm-v105-light .mc-sidebar * {
+      text-shadow: none !important;
+    }
+    body.pm-v105-light aside [style*="color:#fff"],
+    body.pm-v105-light aside [style*="color: #fff"],
+    body.pm-v105-light aside [style*="color:#e2e8f0"],
+    body.pm-v105-light aside [style*="color:#94a3b8"],
+    body.pm-v105-light .mc-sidebar-sec-label,
+    body.pm-v105-light .mc-hist-head {
+      color: var(--pm-muted, #52525b) !important;
+    }
+    body.pm-v105-light #mc-profile-pill-btn,
+    body.pm-v105-light .mc-profile-pill,
+    body.pm-v105-light [id*="profile-pill"] {
+      background: var(--pm-surface, #ffffff) !important;
+      border: 1px solid var(--pm-border, rgba(17,17,19,0.12)) !important;
+      color: var(--pm-text, #111113) !important;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important;
+    }
+    body.pm-v105-light #mc-profile-pill-btn *,
+    body.pm-v105-light .mc-profile-pill * {
+      color: var(--pm-text, #111113) !important;
+    }
+    body.pm-v105-light #mc-shell-root .mc-welcome-card,
+    body.pm-v105-light #mc-shell-root [style*="linear-gradient"] {
+      background: var(--pm-surface, #ffffff) !important;
+      background-image: none !important;
+      border: 1px solid var(--pm-border, rgba(17,17,19,0.10)) !important;
+      color: var(--pm-text, #111113) !important;
+    }
+    body.pm-v105-light #mc-shell-root [style*="PIXELMORPHIC AI WORKSPACE"] {
+      background: var(--pm-btn-bg, #f1f1ef) !important;
+      color: var(--pm-muted, #52525b) !important;
+      border: 1px solid var(--pm-border, rgba(17,17,19,0.10)) !important;
+    }
+    body.pm-v105-light #mc-shell-root [style*="font-size:22px"] {
+      color: var(--pm-text, #111113) !important;
+    }
+    body.pm-v105-light .mc-scroll-jump-dock button {
+      background: var(--pm-surface, #ffffff) !important;
+      color: var(--pm-text, #111113) !important;
+      border: 1px solid var(--pm-border, rgba(17,17,19,0.14)) !important;
+    }
+  `;
+  document.head.appendChild(st);
+})();
+/* PM_V1091_LIGHTCREAM_END */
