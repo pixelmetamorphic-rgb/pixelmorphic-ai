@@ -437,6 +437,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -14087,7 +14088,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
         <div class="mc-composer" id="mc-composer-box">
           <textarea
             id="mc-chat-input"
-            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
+            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-caret-color:var(--pm-accent,#10b981) !important;"
             placeholder="Ask Pixelmorphic AI..."
           ></textarea>
 
@@ -14400,7 +14401,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
         <div class="mc-composer" id="mc-composer-box">
           <textarea
             id="mc-chat-input"
-            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;min-height:52px;max-height:160px;transition:height 0.12s ease;"
+            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-caret-color:var(--pm-accent,#10b981) !important;min-height:52px;max-height:160px;transition:height 0.12s ease;"
             placeholder="${state.studyPreset === 'mocktest' ? 'Enter any topic or chapter (e.g. Article 12 of Constitution, Rotational Motion, Thermodynamics) to launch an interactive Quiz / Test...' : 'Ask your AI Professor any question, or type a topic to launch a Live Quiz / Test, 3D Flashcards, or Step-by-Step Solution...'}"
           ></textarea>
 
@@ -16206,7 +16207,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         <div class="mc-composer">
           <textarea
             id="mc-img-studio-input"
-            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
+            style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-caret-color:var(--pm-accent,#10b981) !important;"
             placeholder="Describe the realistic portrait, scene, or labeled infographic you want to create..."
           ></textarea>
 
@@ -20017,3 +20018,65 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else clearStaleInlineColors();
 })();
 /* PM_V1063_AUTOTHEME_END */
+
+/* PM_V1064_COMP_START */
+(function(){
+  if (window.__pmV1064Comp) return;
+  window.__pmV1064Comp = true;
+  if (!document.getElementById('pm-v1064-comp-css')) {
+    const st = document.createElement('style');
+    st.id = 'pm-v1064-comp-css';
+    st.textContent = `
+      /* Light Theme: Crisp dark text & borders inside Composer */
+      body.pm-v105-light #mc-composer-box,
+      body.pm-v105-light .mc-composer,
+      body.pm-v105-light .mc-composer-box {
+        background: #ffffff !important;
+        border: 1.5px solid #cbd5e1 !important;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08) !important;
+      }
+      body.pm-v105-light #mc-chat-input {
+        color: #0f172a !important;
+        background: transparent !important;
+      }
+      body.pm-v105-light #mc-chat-input::placeholder {
+        color: #64748b !important;
+        opacity: 1 !important;
+      }
+      body.pm-v105-light #mc-plus-btn,
+      body.pm-v105-light #mc-model-select,
+      body.pm-v105-light .mc-select-pill,
+      body.pm-v105-light .mc-controls-row button:not(#mc-send-btn),
+      body.pm-v105-light .mc-controls-row select {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      body.pm-v105-light .mc-controls-row button svg,
+      body.pm-v105-light #mc-plus-btn svg {
+        color: #0f172a !important;
+        stroke: #0f172a !important;
+      }
+      body.pm-v105-light .mc-controls-row .mc-pill-btn.active {
+        background: color-mix(in srgb, var(--pm-accent, #10b981) 18%, #ffffff) !important;
+        color: #065f46 !important;
+        border-color: var(--pm-accent, #10b981) !important;
+      }
+      body.pm-v105-light #mc-send-btn {
+        background: var(--pm-accent, #10b981) !important;
+        color: #ffffff !important;
+        border: none !important;
+      }
+      /* Dark / Emerald / OLED / Iron / Cyber: Crisp light text inside Composer */
+      body:not(.pm-v105-light) #mc-chat-input {
+        color: #f8fafc !important;
+      }
+      body:not(.pm-v105-light) #mc-chat-input::placeholder {
+        color: #94a3b8 !important;
+        opacity: 1 !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+})();
+/* PM_V1064_COMP_END */
