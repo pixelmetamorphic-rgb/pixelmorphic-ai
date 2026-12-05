@@ -429,6 +429,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -19535,3 +19536,38 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else applyClaudeAuthUX();
 })();
 /* PM_V101_GSI_UI_END */
+
+/* PM_V103_PDF_LINK_START */
+(function(){
+  if (window.__pmV103PdfLinkInit) return;
+  window.__pmV103PdfLinkInit = true;
+  function mountPdfToolsLinks() {
+    // 1) Add to Outer Showcase top nav
+    const navActs = document.querySelector('#pm-v92-outer-showcase .pm92-nav-actions');
+    if (navActs && !navActs.querySelector('#pm103-nav-pdf')) {
+      const a = document.createElement('a');
+      a.id = 'pm103-nav-pdf';
+      a.href = '/pdf-tools';
+      a.className = 'pm92-btn-ghost';
+      a.textContent = 'Free PDF Tools';
+      navActs.insertAdjacentElement('afterbegin', a);
+    }
+    // 2) Add to Workspace left sidebar right after Image Studio / Library
+    const aside = document.querySelector('aside, .mc-sidebar, nav');
+    if (aside && !document.getElementById('pm103-side-pdf')) {
+      const refBtn = Array.from(aside.querySelectorAll('button, a')).find((el) => /Image Studio|Library/i.test(el.textContent || ''));
+      if (refBtn && refBtn.parentElement) {
+        const a = document.createElement('a');
+        a.id = 'pm103-side-pdf';
+        a.href = '/pdf-tools';
+        a.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.28);background:rgba(16,185,129,0.1);color:#6ee7b7;font-size:13px;font-weight:700;text-decoration:none;';
+        a.innerHTML = '<span>Free PDF Tools</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:#10b981;color:#02140d;font-weight:900;">FREE</span>';
+        refBtn.insertAdjacentElement('afterend', a);
+      }
+    }
+  }
+  setInterval(mountPdfToolsLinks, 1800);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPdfToolsLinks);
+  else mountPdfToolsLinks();
+})();
+/* PM_V103_PDF_LINK_END */

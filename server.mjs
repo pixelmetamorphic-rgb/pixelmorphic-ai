@@ -382,6 +382,7 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
       '/manifest.json': ['public/manifest.json', 'application/manifest+json; charset=utf-8'],
       '/favicon.svg': ['public/favicon.svg', 'image/svg+xml; charset=utf-8'],
       '/logo.png': ['public/logo.png', 'image/png'],
+      '/pdf-tools': ['public/pdf-tools.html', 'text/html; charset=utf-8'],
       '/refund': ['public/refund.html', 'text/html; charset=utf-8']
     };
     if (staticSeoMap[reqPathV98]) {
@@ -501,7 +502,7 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
           'Content-Type': file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
           'Content-Security-Policy':
-            "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; frame-src 'self' about: https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://accounts.google.com https://fonts.googleapis.com; connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com; img-src 'self' data: blob: https://*.googleusercontent.com https://api.qrserver.com; frame-src 'self' about: https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'
         });
         return res.end(await readFile(join(root, 'public', file)));

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free PDF Tools (Merge, Split, Image to PDF) &mdash; Pixelmorphic AI</title>
+  <meta name="description" content="100% Free, No-Ads PDF Toolkit by Pixelmorphic AI. Merge PDFs, split pages, convert images to PDF, and rotate PDFs privately in your browser." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 0%, #07291c 0%, #04120c 50%, #020806 100%); color:#ecfdf5; min-height:100vh; }
+    a { color:#34d399; text-decoration:none; }
+    .nav { max-width:1080px; margin:0 auto; padding:18px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid rgba(52,211,153,0.16); }
+    .brand { display:flex; align-items:center; gap:10px; font-weight:900; color:#fff; letter-spacing:0.04em; font-size:15px; }
+    .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,#10b981,#047857); display:flex; align-items:center; justify-content:center; color:#02140d; font-weight:900; }
+    .nav-btn { padding:9px 15px; border-radius:10px; border:1px solid rgba(52,211,153,0.35); background:rgba(6,44,30,0.6); color:#d1fae5; font-weight:700; font-size:13px; }
+    .nav-btn.primary { background:linear-gradient(135deg,#10b981,#059669); color:#02140d; border:none; }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+    .pill { display:inline-block; padding:5px 12px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(52,211,153,0.32); color:#6ee7b7; font-size:11.5px; font-weight:800; letter-spacing:0.06em; margin-bottom:12px; }
+    h1 { margin:0 0 8px; font-size:clamp(26px,4.5vw,40px); color:#fff; letter-spacing:-0.02em; }
+    .sub { margin:0 0 24px; color:#a7f3d0; font-size:15px; line-height:1.55; max-width:680px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .tab { padding:10px 16px; border-radius:12px; border:1px solid rgba(52,211,153,0.28); background:rgba(6,28,20,0.8); color:#d1fae5; font-weight:700; font-size:13.5px; cursor:pointer; }
+    .tab.active { background:#10b981; color:#02140d; border-color:#10b981; }
+    .card { background:rgba(5,22,16,0.92); border:1px solid rgba(52,211,153,0.25); border-radius:20px; padding:22px; box-shadow:0 20px 50px rgba(0,0,0,0.45); }
+    .drop { border:2px dashed rgba(52,211,153,0.38); border-radius:16px; padding:26px 16px; text-align:center; background:rgba(3,16,11,0.75); margin-bottom:16px; }
+    .drop input[type="file"] { display:block; margin:12px auto 0; max-width:100%; color:#d1fae5; font-size:13.5px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }
+    .inp { flex:1; min-width:180px; padding:10px 12px; border-radius:10px; border:1px solid rgba(52,211,153,0.32); background:#03120c; color:#fff; font-size:14px; }
+    .btn { padding:12px 22px; border-radius:12px; border:none; background:linear-gradient(135deg,#10b981,#059669); color:#02140d; font-weight:900; font-size:14px; cursor:pointer; }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
+    .status { margin-top:12px; font-size:13.5px; font-weight:700; min-height:22px; color:#6ee7b7; }
+    .file-list { margin:10px 0 14px; font-size:13px; color:#a7f3d0; }
+    .upsell { margin-top:26px; padding:18px 20px; border-radius:16px; background:rgba(16,185,129,0.1); border:1px solid rgba(52,211,153,0.28); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/"><span class="logo">PM</span><span>PIXELMORPHIC AI</span></a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="nav-btn" href="/pricing">Pricing</a>
+      <a class="nav-btn primary" href="/">Open AI Workspace &rarr;</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="pill">100% FREE &middot; ZERO ADS &middot; PRIVATE IN-BROWSER</div>
+    <h1>Free All-in-One PDF Toolkit</h1>
+    <p class="sub">Merge PDFs, split pages, convert images to A4 PDF, or rotate documents instantly &mdash; everything runs locally on your device so your files never leave your browser.</p>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="merge">Merge PDFs</button>
+      <button type="button" class="tab" data-tab="split">Split / Extract Pages</button>
+      <button type="button" class="tab" data-tab="img2pdf">Images to PDF</button>
+      <button type="button" class="tab" data-tab="rotate">Rotate &amp; Optimize</button>
+    </div>
+    <div class="card">
+      <!-- 1. MERGE -->
+      <section class="panel active" id="panel-merge">
+        <h2 style="margin:0 0 8px;font-size:18px;">Merge Multiple PDFs into One</h2>
+        <div class="drop">
+          <div style="font-weight:700;color:#d1fae5;">Select 2 or more PDF files</div>
+          <input type="file" id="merge-files" accept="application/pdf,.pdf" multiple />
+        </div>
+        <div class="file-list" id="merge-list"></div>
+        <button type="button" class="btn" id="btn-merge">Merge &amp; Download PDF</button>
+        <div class="status" id="status-merge"></div>
+      </section>
+      <!-- 2. SPLIT -->
+      <section class="panel" id="panel-split">
+        <h2 style="margin:0 0 8px;font-size:18px;">Split / Extract Specific Pages</h2>
+        <div class="drop">
+          <div style="font-weight:700;color:#d1fae5;">Select 1 PDF file</div>
+          <input type="file" id="split-file" accept="application/pdf,.pdf" />
+        </div>
+        <div class="row">
+          <input type="text" id="split-range" class="inp" placeholder="Pages to extract, e.g. 1-3, 5, 7-9" />
+          <button type="button" class="btn" id="btn-split">Extract &amp; Download PDF</button>
+        </div>
+        <div class="status" id="status-split"></div>
+      </section>
+      <!-- 3. IMAGES TO PDF -->
+      <section class="panel" id="panel-img2pdf">
+        <h2 style="margin:0 0 8px;font-size:18px;">Convert JPG / PNG Images to A4 PDF</h2>
+        <div class="drop">
+          <div style="font-weight:700;color:#d1fae5;">Select 1 or more images (notes, assignments, scans)</div>
+          <input type="file" id="img-files" accept="image/png,image/jpeg,image/webp,image/*" multiple />
+        </div>
+        <div class="file-list" id="img-list"></div>
+        <button type="button" class="btn" id="btn-img2pdf">Create &amp; Download PDF</button>
+        <div class="status" id="status-img2pdf"></div>
+      </section>
+      <!-- 4. ROTATE & OPTIMIZE -->
+      <section class="panel" id="panel-rotate">
+        <h2 style="margin:0 0 8px;font-size:18px;">Rotate &amp; Optimize PDF</h2>
+        <div class="drop">
+          <div style="font-weight:700;color:#d1fae5;">Select 1 PDF file</div>
+          <input type="file" id="rot-file" accept="application/pdf,.pdf" />
+        </div>
+        <div class="row">
+          <select id="rot-deg" class="inp">
+            <option value="0">0&deg; (Optimize / Re-save Only)</option>
+            <option value="90" selected>90&deg; Clockwise</option>
+            <option value="180">180&deg; Upside Down</option>
+            <option value="270">270&deg; (90&deg; Counter-Clockwise)</option>
+          </select>
+          <button type="button" class="btn" id="btn-rotate">Apply &amp; Download PDF</button>
+        </div>
+        <div class="status" id="status-rotate"></div>
+      </section>
+    </div>
+    <div class="upsell">
+      <div>
+        <div style="font-size:14.5px;font-weight:800;color:#fff;">Need AI Summaries, Notes, or Practice Tests from Your PDF?</div>
+        <div style="font-size:13px;color:#a7f3d0;">Upload your PDF into Pixelmorphic Study Workspace &mdash; starts Free at &#8377;0.</div>
+      </div>
+      <a class="nav-btn primary" href="/#study">Open Study Workspace &rarr;</a>
+    </div>
+  </main>
+  <script>
+    const { PDFDocument, degrees } = window.PDFLib || {};
+    function downloadBytes(bytes, filename) {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+    }
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab)?.classList.add('active');
+      };
+    });
+    document.getElementById('merge-files').onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      document.getElementById('merge-list').textContent = files.length ? 'Selected (' + files.length + '): ' + files.map(f => f.name).join(', ') : '';
+    };
+    document.getElementById('img-files').onchange = (e) => {
+      const files = Array.from(e.target.files || []);
+      document.getElementById('img-list').textContent = files.length ? 'Selected (' + files.length + '): ' + files.map(f => f.name).join(', ') : '';
+    };
+    // 1) Merge PDFs
+    document.getElementById('btn-merge').onclick = async () => {
+      const st = document.getElementById('status-merge');
+      const files = Array.from(document.getElementById('merge-files').files || []);
+      if (files.length < 2) { st.style.color = '#fbbf24'; st.textContent = 'Please select at least 2 PDF files to merge.'; return; }
+      try {
+        st.style.color = '#a7f3d0'; st.textContent = 'Merging ' + files.length + ' PDFs...';
+        const merged = await PDFDocument.create();
+        for (const f of files) {
+          const doc = await PDFDocument.load(await f.arrayBuffer());
+          const pages = await merged.copyPages(doc, doc.getPageIndices());
+          pages.forEach((p) => merged.addPage(p));
+        }
+        const out = await merged.save({ useObjectStreams: true });
+        downloadBytes(out, 'pixelmorphic-merged.pdf');
+        st.style.color = '#34d399'; st.textContent = 'Done! Merged ' + files.length + ' PDFs (' + merged.getPageCount() + ' pages).';
+      } catch (err) {
+        st.style.color = '#f87171'; st.textContent = 'Error: ' + (err.message || 'Could not merge PDFs');
+      }
+    };
+    // 2) Split PDF
+    document.getElementById('btn-split').onclick = async () => {
+      const st = document.getElementById('status-split');
+      const file = document.getElementById('split-file').files?.[0];
+      const rangeStr = (document.getElementById('split-range').value || '').trim();
+      if (!file) { st.style.color = '#fbbf24'; st.textContent = 'Please select a PDF file.'; return; }
+      if (!rangeStr) { st.style.color = '#fbbf24'; st.textContent = 'Enter page numbers (e.g. 1-3, 5).'; return; }
+      try {
+        st.style.color = '#a7f3d0'; st.textContent = 'Extracting pages...';
+        const src = await PDFDocument.load(await file.arrayBuffer());
+        const total = src.getPageCount();
+        const indices = [];
+        for (const part of rangeStr.split(',')) {
+          const p = part.trim();
+          if (p.includes('-')) {
+            const [a, b] = p.split('-').map(Number);
+            for (let i = Math.max(1, a); i <= Math.min(total, b); i++) indices.push(i - 1);
+          } else {
+            const n = Number(p);
+            if (n >= 1 && n <= total) indices.push(n - 1);
+          }
+        }
+        if (!indices.length) { st.style.color = '#fbbf24'; st.textContent = 'No valid pages in range (PDF has ' + total + ' pages).'; return; }
+        const outDoc = await PDFDocument.create();
+        const copied = await outDoc.copyPages(src, indices);
+        copied.forEach((pg) => outDoc.addPage(pg));
+        const out = await outDoc.save({ useObjectStreams: true });
+        downloadBytes(out, 'pixelmorphic-extracted.pdf');
+        st.style.color = '#34d399'; st.textContent = 'Done! Extracted ' + indices.length + ' page(s).';
+      } catch (err) {
+        st.style.color = '#f87171'; st.textContent = 'Error: ' + (err.message || 'Could not split PDF');
+      }
+    };
+    // 3) Images to PDF
+    document.getElementById('btn-img2pdf').onclick = async () => {
+      const st = document.getElementById('status-img2pdf');
+      const files = Array.from(document.getElementById('img-files').files || []);
+      if (!files.length) { st.style.color = '#fbbf24'; st.textContent = 'Please select at least 1 image.'; return; }
+      try {
+        st.style.color = '#a7f3d0'; st.textContent = 'Building PDF from ' + files.length + ' image(s)...';
+        const pdfDoc = await PDFDocument.create();
+        const A4W = 595.28, A4H = 841.89, PAD = 24;
+        for (const f of files) {
+          const dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+          const imgEl = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = dataUrl; });
+          const cv = document.createElement('canvas');
+          cv.width = imgEl.naturalWidth; cv.height = imgEl.naturalHeight;
+          cv.getContext('2d').drawImage(imgEl, 0, 0);
+          const jpgBytes = await fetch(cv.toDataURL('image/jpeg', 0.9)).then(r => r.arrayBuffer());
+          const embedded = await pdfDoc.embedJpg(jpgBytes);
+          const page = pdfDoc.addPage([A4W, A4H]);
+          const scale = Math.min((A4W - PAD * 2) / embedded.width, (A4H - PAD * 2) / embedded.height);
+          const w = embedded.width * scale, h = embedded.height * scale;
+          page.drawImage(embedded, { x: (A4W - w) / 2, y: (A4H - h) / 2, width: w, height: h });
+        }
+        const out = await pdfDoc.save({ useObjectStreams: true });
+        downloadBytes(out, 'pixelmorphic-images.pdf');
+        st.style.color = '#34d399'; st.textContent = 'Done! Created ' + files.length + '-page A4 PDF.';
+      } catch (err) {
+        st.style.color = '#f87171'; st.textContent = 'Error: ' + (err.message || 'Could not convert images');
+      }
+    };
+    // 4) Rotate & Optimize
+    document.getElementById('btn-rotate').onclick = async () => {
+      const st = document.getElementById('status-rotate');
+      const file = document.getElementById('rot-file').files?.[0];
+      const deg = Number(document.getElementById('rot-deg').value || 0);
+      if (!file) { st.style.color = '#fbbf24'; st.textContent = 'Please select a PDF file.'; return; }
+      try {
+        st.style.color = '#a7f3d0'; st.textContent = 'Processing PDF...';
+        const doc = await PDFDocument.load(await file.arrayBuffer());
+        if (deg !== 0) {
+          doc.getPages().forEach((p) => p.setRotation(degrees((p.getRotation().angle + deg) % 360)));
+        }
+        const out = await doc.save({ useObjectStreams: true });
+        downloadBytes(out, 'pixelmorphic-optimized.pdf');
+        st.style.color = '#34d399'; st.textContent = 'Done! Downloaded (' + (out.length / 1024).toFixed(1) + ' KB).';
+      } catch (err) {
+        st.style.color = '#f87171'; st.textContent = 'Error: ' + (err.message || 'Could not process PDF');
+      }
+    };
+  </script>
+</body>
+</html>
