@@ -10818,7 +10818,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
             notebookDocs: state.studyNotebook.filter((d) => d.active !== false).map((d) => ({ name: d.name, content: d.content }))
           } : null,
           attachments: state.attachments,
-          history: state.messages.slice(-6)
+          history: state.messages.slice(-12)
         })
       });
       const data = await resp.json();
@@ -16506,3 +16506,99 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else mountPdfToolsLinks();
 })();
 /* PM_V103_PDF_LINK_END */
+
+/* PM_V104_MEM_UI_START */
+(function(){
+  if (window.__pmV104MemUiInit) return;
+  window.__pmV104MemUiInit = true;
+  window.openPixelmorphicMemoryModal = async function() {
+    document.getElementById('pm-v104-mem-modal')?.remove();
+    const res = await fetch('/api/research?chatMode=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ memoryAction: 'list' })
+    }).then((r) => r.json()).catch(() => ({ ok: false }));
+    if (!res || !res.ok) {
+      if (typeof window.openPixelmorphicAuthModal === 'function') window.openPixelmorphicAuthModal('signin');
+      return;
+    }
+    let enabled = res.enabled !== false;
+    let facts = res.facts || [];
+    const overlay = document.createElement('div');
+    overlay.id = 'pm-v104-mem-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483635;background:rgba(2,10,7,0.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;';
+    function render() {
+      overlay.innerHTML = `
+        <div style="width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:18px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">PERSONALIZED AI</div>
+              <h3 style="margin:2px 0 0;font-size:19px;color:#fff;">AI Memory &amp; Learned Profile</h3>
+            </div>
+            <button id="pm104-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+          </div>
+          <p style="margin:0 0 14px;font-size:12.5px;color:#a7f3d0;line-height:1.5;">Pixelmorphic AI learns your projects, study goals, and preferred style from past chats automatically for a warmer, personalized experience.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.22);margin-bottom:14px;">
+            <span style="font-size:13px;font-weight:700;">Auto-Learn from Past Chats</span>
+            <button id="pm104-toggle" style="padding:6px 14px;border-radius:999px;border:none;font-weight:800;font-size:12px;cursor:pointer;background:${enabled ? '#10b981' : '#334155'};color:${enabled ? '#02140d' : '#e2e8f0'};">${enabled ? 'ON' : 'OFF'}</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;">
+            <input id="pm104-add-inp" type="text" placeholder="Add a custom note (optional)..." style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.3);background:#03120c;color:#fff;font-size:13px;" />
+            <button id="pm104-add-btn" style="padding:9px 14px;border-radius:10px;border:none;background:#10b981;color:#02140d;font-weight:800;font-size:12.5px;cursor:pointer;">Save</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            ${facts.length ? facts.map((f) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(4,16,12,0.85);border:1px solid rgba(52,211,153,0.18);font-size:13px;line-height:1.45;">
+                <span>${f.text}</span>
+                <button data-pm104-del="${f.id}" style="background:transparent;border:none;color:#fca5a5;font-weight:700;cursor:pointer;font-size:12px;flex-shrink:0;">Remove</button>
+              </div>
+            `).join('') : '<div style="font-size:12.5px;color:#94a3b8;padding:8px 0;">Just chat naturally ? Pixelmorphic AI will automatically learn your preferences after your first few messages!</div>'}
+          </div>
+          ${facts.length ? '<button id="pm104-clear" style="padding:7px 12px;border-radius:9px;border:1px solid rgba(248,113,113,0.4);background:rgba(248,113,113,0.12);color:#fca5a5;font-size:12px;font-weight:700;cursor:pointer;">Clear All Memory</button>' : ''}
+        </div>
+      `;
+      overlay.querySelector('#pm104-close').onclick = () => overlay.remove();
+      overlay.querySelector('#pm104-toggle').onclick = async () => {
+        enabled = !enabled;
+        await fetch('/api/research?chatMode=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memoryAction: 'toggle', enabled }) });
+        render();
+      };
+      overlay.querySelector('#pm104-add-btn').onclick = async () => {
+        const txt = (overlay.querySelector('#pm104-add-inp')?.value || '').trim();
+        if (!txt) return;
+        const r = await fetch('/api/research?chatMode=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memoryAction: 'add', text: txt }) }).then(x => x.json());
+        if (r && r.ok) { facts = r.facts || []; render(); }
+      };
+      overlay.querySelectorAll('[data-pm104-del]').forEach((b) => {
+        b.onclick = async () => {
+          const r = await fetch('/api/research?chatMode=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memoryAction: 'delete', id: b.getAttribute('data-pm104-del') }) }).then(x => x.json());
+          if (r && r.ok) { facts = r.facts || []; render(); }
+        };
+      });
+      overlay.querySelector('#pm104-clear')?.addEventListener('click', async () => {
+        await fetch('/api/research?chatMode=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ memoryAction: 'clearAll' }) });
+        facts = []; render();
+      });
+    }
+    document.body.appendChild(overlay);
+    render();
+  };
+  function mountMemSidebarBtn() {
+    const aside = document.querySelector('aside, .mc-sidebar, nav');
+    if (!aside || document.getElementById('pm104-side-mem')) return;
+    const refEl = document.getElementById('pm103-side-pdf') || Array.from(aside.querySelectorAll('button, a')).find((el) => /Settings|Library/i.test(el.textContent || ''));
+    if (refEl && refEl.parentElement) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'pm104-side-mem';
+      btn.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.22);background:rgba(6,32,22,0.7);color:#d1fae5;font-size:13px;font-weight:700;cursor:pointer;text-align:left;';
+      btn.innerHTML = '<span>AI Memory</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(16,185,129,0.2);color:#6ee7b7;font-weight:800;">AUTO</span>';
+      btn.onclick = () => window.openPixelmorphicMemoryModal();
+      refEl.insertAdjacentElement('afterend', btn);
+    }
+  }
+  setInterval(mountMemSidebarBtn, 2000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountMemSidebarBtn);
+  else mountMemSidebarBtn();
+})();
+/* PM_V104_MEM_UI_END */
