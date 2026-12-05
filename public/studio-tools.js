@@ -442,6 +442,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -19439,7 +19440,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         const a = document.createElement('a');
         a.id = 'pm103-side-pdf';
         a.href = '/pdf-tools';
-        a.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.28);background:rgba(16,185,129,0.1);color:#6ee7b7;font-size:13px;font-weight:700;text-decoration:none;';
+        a.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:2px 0;border-radius:10px;border:1px solid transparent;background:transparent;color:#d4d4d8;font-size:13px;font-weight:500;text-decoration:none;';
         a.innerHTML = '<span>Free PDF Tools</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:#10b981;color:#02140d;font-weight:900;">FREE</span>';
         refBtn.insertAdjacentElement('afterend', a);
       }
@@ -19535,7 +19536,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'pm104-side-mem';
-      btn.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.22);background:rgba(6,32,22,0.7);color:#d1fae5;font-size:13px;font-weight:700;cursor:pointer;text-align:left;';
+      btn.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:2px 0;border-radius:10px;border:1px solid transparent;background:transparent;color:#d4d4d8;font-size:13px;font-weight:500;cursor:pointer;text-align:left;';
       btn.innerHTML = '<span>AI Memory</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(16,185,129,0.2);color:#6ee7b7;font-weight:800;">AUTO</span>';
       btn.onclick = () => window.openPixelmorphicMemoryModal();
       refEl.insertAdjacentElement('afterend', btn);
@@ -19552,8 +19553,8 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   if (window.__pmV105PolishInit) return;
   window.__pmV105PolishInit = true;
   const THEME_PALETTES = {
-    emerald: { bg: '#060e0b', surface: '#0b1b15', text: '#ecfdf5', muted: '#a7f3d0', border: 'rgba(52,211,153,0.22)', isLight: false },
-    dark:    { bg: '#0b0f17', surface: '#111827', text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,0.22)', isLight: false },
+    emerald: { bg: '#111214', surface: '#18191c', text: '#f4f4f5', muted: '#a1a1aa', border: 'rgba(255,255,255,0.09)', isLight: false },
+    dark:    { bg: '#141413', surface: '#1c1c1a', text: '#f5f5f4', muted: '#a8a29e', border: 'rgba(255,255,255,0.09)', isLight: false },
     oled:    { bg: '#000000', surface: '#0a0a0a', text: '#f8fafc', muted: '#94a3b8', border: 'rgba(255,255,255,0.16)', isLight: false },
     light:   { bg: '#f8fafc', surface: '#ffffff', text: '#0f172a', muted: '#475569', border: 'rgba(15,23,42,0.14)', isLight: true },
     iron:    { bg: '#070c12', surface: '#0f1722', text: '#e2e8f0', muted: '#94a3b8', border: 'rgba(56,189,248,0.25)', isLight: false },
@@ -20273,3 +20274,119 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else mountV107Buttons();
 })();
 /* PM_V107_STUDIO_UI_END */
+
+/* PM_V108_LUXURY_START */
+(function(){
+  if (document.getElementById('pm-v108-luxury-css')) return;
+  const st = document.createElement('style');
+  st.id = 'pm-v108-luxury-css';
+  st.textContent = `
+    /* Luxury Neutral Studio Aesthetic (Claude / Linear / Vercel Inspired) */
+    body:not(.pm-v105-light) {
+      background: var(--pm-bg, #111214) !important;
+      color: var(--pm-text, #f4f4f5) !important;
+      font-feature-settings: "cv02","cv03","cv04","cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Quiet Neutral Sidebar */
+    body:not(.pm-v105-light) aside,
+    body:not(.pm-v105-light) .mc-sidebar {
+      background: #0d0e10 !important;
+      border-right: 1px solid rgba(255,255,255,0.07) !important;
+    }
+    #pm103-side-pdf:hover, #pm104-side-mem:hover {
+      background: rgba(255,255,255,0.06) !important;
+      color: #ffffff !important;
+    }
+    #pm103-side-pdf span:last-child, #pm104-side-mem span:last-child {
+      background: rgba(255,255,255,0.08) !important;
+      color: #a1a1aa !important;
+      font-weight: 600 !important;
+      font-size: 9.5px !important;
+      letter-spacing: 0.04em;
+    }
+    /* Calm Matte Welcome Card (No Neon Box) */
+    body:not(.pm-v105-light) #mc-shell-root .mc-welcome-card,
+    body:not(.pm-v105-light) #mc-shell-root [style*="PIXELMORPHIC AI WORKSPACE"] {
+      background: #18191c !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      border-radius: 18px !important;
+    }
+    /* Refined Claude-Style Elevated Composer */
+    body:not(.pm-v105-light) #mc-composer-box,
+    body:not(.pm-v105-light) .mc-composer,
+    body:not(.pm-v105-light) .mc-composer-box {
+      background: #1c1d21 !important;
+      border: 1px solid rgba(255,255,255,0.11) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.34) !important;
+    }
+    body:not(.pm-v105-light) #mc-composer-box:focus-within,
+    body:not(.pm-v105-light) .mc-composer:focus-within {
+      border-color: rgba(255,255,255,0.24) !important;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.45) !important;
+    }
+    /* Monochrome Subtle Action Pills (Zero Neon Outlines) */
+    body:not(.pm-v105-light) .mc-controls-row button:not(#mc-send-btn),
+    body:not(.pm-v105-light) .mc-controls-row select,
+    body:not(.pm-v105-light) #mc-model-select,
+    body:not(.pm-v105-light) #mc-plus-btn {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.09) !important;
+      color: #d4d4d8 !important;
+      border-radius: 10px !important;
+    }
+    body:not(.pm-v105-light) .mc-controls-row button:not(#mc-send-btn):hover {
+      background: rgba(255,255,255,0.1) !important;
+      color: #ffffff !important;
+    }
+    body:not(.pm-v105-light) .mc-controls-row .mc-pill-btn.active {
+      background: rgba(255,255,255,0.13) !important;
+      border-color: rgba(255,255,255,0.24) !important;
+      color: #ffffff !important;
+    }
+    /* Single Clean Accent on Send Button */
+    #mc-send-btn {
+      background: var(--pm-accent, #f4f4f5) !important;
+      color: #09090b !important;
+      border: none !important;
+      border-radius: 12px !important;
+      font-weight: 700 !important;
+    }
+    /* Clean Matte Assistant Messages & Tables */
+    body:not(.pm-v105-light) #mc-shell-root .mc-msg-assistant,
+    body:not(.pm-v105-light) #mc-shell-root .mc-bubble-ai {
+      background: #16171a !important;
+      border: 1px solid rgba(255,255,255,0.07) !important;
+      border-radius: 16px !important;
+    }
+    body:not(.pm-v105-light) #mc-shell-root table {
+      background: #141518 !important;
+      border-color: rgba(255,255,255,0.09) !important;
+    }
+    body:not(.pm-v105-light) #mc-shell-root table th {
+      background: #1e2025 !important;
+      color: #f4f4f5 !important;
+    }
+    body:not(.pm-v105-light) #mc-shell-root table td {
+      background: #141518 !important;
+      color: #e4e4e7 !important;
+    }
+    /* Clean Neutral Topbar */
+    body:not(.pm-v105-light) header,
+    body:not(.pm-v105-light) .mc-topbar {
+      background: rgba(17,18,20,0.92) !important;
+      border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+    }
+    /* Clean Pure Neutral Light Mode */
+    body.pm-v105-light {
+      background: #ffffff !important;
+    }
+    body.pm-v105-light #mc-shell-root .mc-welcome-card {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+  `;
+  document.head.appendChild(st);
+})();
+/* PM_V108_LUXURY_END */
