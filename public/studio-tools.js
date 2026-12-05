@@ -435,6 +435,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -20016,3 +20017,27 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else bootV1061();
 })();
 /* PM_V1061_MOB_END */
+
+/* PM_V1062_NOGLOW_START */
+(function(){
+  if (window.__pmV1062NoGlow) return;
+  window.__pmV1062NoGlow = true;
+  if (!document.getElementById('pm-v1062-noglow-css')) {
+    const st = document.createElement('style');
+    st.id = 'pm-v1062-noglow-css';
+    st.textContent = `
+      #mc-shell-root, #mc-shell-root *, .mc-welcome-card, .mc-welcome-card * {
+        animation-name: none !important;
+        text-shadow: none !important;
+      }
+      #mc-shell-root .mc-welcome-card,
+      #mc-shell-root [style*="PIXELMORPHIC AI WORKSPACE"],
+      #mc-shell-root > div > div {
+        box-shadow: none !important;
+        transition: none !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+})();
+/* PM_V1062_NOGLOW_END */
