@@ -4097,7 +4097,7 @@ window.__pmEscHtmlV106 = function(s) {
     const fontZoom = cfg.fontScale === 'small' ? '13.8px' : cfg.fontScale === 'large' ? '16.5px' : '15px';
     const cardPad = cfg.compactCards ? '15px 18px 13px' : '22px 26px 18px';
     const scrollDisplay = cfg.showScrollButtons === false ? 'none !important' : 'flex';
-    const isIronOrCyber = cfg.themeMode === 'cyber';
+    const isIronOrCyber = false;
 
     tagSidebarButtonsForMechanicalTheme(isIronOrCyber);
     setTimeout(() => tagSidebarButtonsForMechanicalTheme(isIronOrCyber), 120);
@@ -5300,10 +5300,10 @@ window.__pmEscHtmlV106 = function(s) {
       <div style="display:flex;align-items:center;justify-content:space-between;padding:5px 10px;">
         <span style="font-size:11px;color:#94a3b8;font-weight:600;">Theme:</span>
         <div style="display:flex;gap:4px;flex-wrap:wrap;">
-          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'emerald' ? 'active' : ''}" data-quick-theme="emerald" title="Emerald Studio">🌿 Emerald</button>
+          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'emerald' ? 'active' : ''}" data-quick-theme="emerald" title="Obsidian Studio">🌿 Emerald</button>
           <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'iron' ? 'active' : ''}" data-quick-theme="iron" title="Warm Cream & Orange">Warm Cream</button>
-          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'dark' ? 'active' : ''}" data-quick-theme="dark" title="Midnight Dark">🌙 Dark</button>
-          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'light' ? 'active' : ''}" data-quick-theme="light" title="Pure Light">☀️ Light</button>
+          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'dark' ? 'active' : ''}" data-quick-theme="dark" title="Warm Charcoal">🌙 Dark</button>
+          <button type="button" class="mc-calc-act-key ${cfg.themeMode === 'light' ? 'active' : ''}" data-quick-theme="light" title="Alabaster Light">☀️ Light</button>
         </div>
       </div>
 
@@ -8168,17 +8168,17 @@ window.__pmEscHtmlV106 = function(s) {
             <div class="mc-theme-grid">
               <div class="mc-theme-card ${cfg.themeMode === 'emerald' ? 'active' : ''}" data-set-theme="emerald">
                 <div style="font-size:20px;margin-bottom:4px;">🌿</div>
-                <div>Emerald Studio</div>
+                <div>Obsidian Studio</div>
                 <div style="font-size:10px;opacity:0.7;font-weight:400;">Signature Default</div>
               </div>
               <div class="mc-theme-card ${cfg.themeMode === 'dark' ? 'active' : ''}" data-set-theme="dark">
                 <div style="font-size:20px;margin-bottom:4px;">🌙</div>
-                <div>Midnight Dark</div>
+                <div>Warm Charcoal</div>
                 <div style="font-size:10px;opacity:0.7;font-weight:400;">Dark Cards &amp; Slate</div>
               </div>
               <div class="mc-theme-card ${cfg.themeMode === 'light' ? 'active' : ''}" data-set-theme="light">
                 <div style="font-size:20px;margin-bottom:4px;">☀️</div>
-                <div>Pure Light</div>
+                <div>Alabaster Light</div>
                 <div style="font-size:10px;opacity:0.7;font-weight:400;">Clean Alabaster</div>
               </div>
               <div class="mc-theme-card ${cfg.themeMode === 'oled' ? 'active' : ''}" data-set-theme="oled">
@@ -8191,7 +8191,7 @@ window.__pmEscHtmlV106 = function(s) {
                 <div>Mechanical Iron-Tech</div>
                 <div style="font-size:10px;opacity:0.8;font-weight:400;color:#7dd3fc;">Arc-Core &amp; Forged Alloy</div>
               </div>
-              <div class="mc-theme-card ${cfg.themeMode === 'cyber' ? 'active' : ''}" data-set-theme="cyber" style="border-color:rgba(249,115,22,0.45);">
+              <div class="mc-theme-card ${false ? 'active' : ''}" data-set-theme="cyber" style="border-color:rgba(249,115,22,0.45);">
                 <div style="font-size:20px;margin-bottom:4px;">⚡</div>
                 <div>Hardcore Dark Tech</div>
                 <div style="font-size:10px;opacity:0.8;font-weight:400;color:#fdba74;">Obsidian Cyan-Orange</div>
@@ -12993,7 +12993,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         clearInterval(codeTimer);
         stopLiveCodingAnimation();
         isCodeRunning = false;
-        if (sendBtn) sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
+        if (sendBtn) sendBtn.innerHTML = (state.userSettings && (false)) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
         return;
       }
 
@@ -13105,7 +13105,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         stopLiveCodingAnimation();
         isCodeRunning = false;
         if (sendBtn) {
-          sendBtn.innerHTML = (state.userSettings && (state.userSettings.themeMode === 'cyber')) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
+          sendBtn.innerHTML = (state.userSettings && (false)) ? 'Send <span style="font-size:15px;line-height:1;margin-left:4px;">›</span>' : '↑';
           sendBtn.title = 'Build / Update App';
         }
       }
@@ -13754,7 +13754,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       </button>
     `;
 
-    tagSidebarButtonsForMechanicalTheme(state.userSettings && (state.userSettings.themeMode === 'cyber'));
+    tagSidebarButtonsForMechanicalTheme(state.userSettings && (false));
     document.getElementById('mc-profile-pill-btn')?.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
@@ -14791,7 +14791,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     try {
       if (!localStorage.getItem('pm_v90_obsidian_emerald_v1')) {
         const cfg = state.userSettings || loadUserSettings();
-        if (cfg && (!cfg.themeMode || cfg.themeMode === 'cyber')) {
+        if (cfg && (!cfg.themeMode || false)) {
           cfg.themeMode = 'emerald';
           cfg.accentColor = '#10b981';
           localStorage.setItem(USER_SETTINGS_KEY, JSON.stringify(cfg));
@@ -16073,13 +16073,13 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         return true;
       });
       overlay.innerHTML = `
-        <div style="width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:18px;padding:18px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+        <div style="width:100%;max-width:780px;max-height:90dvh;overflow-y:auto;background:var(--pm-surface,#151619);border:1px solid var(--pm-border,rgba(255,255,255,0.12));color:var(--pm-text,#f4f4f5);border-radius:18px;padding:18px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <div>
               <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">FOUNDER ANALYTICS</div>
               <h3 style="margin:2px 0 0;font-size:19px;color:#ffffff;">Google Mail &amp; Users Tracker</h3>
             </div>
-            <button id="pm1011-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+            <button id="pm1011-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:18px;">&times;</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px;">
             <div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.22);"><div style="font-size:11px;color:#a7f3d0;">Total Users</div><div style="font-size:20px;font-weight:900;color:#fff;">${stats.total}</div></div>
@@ -16091,7 +16091,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
             <button data-pm1011-f="all" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'all' ? '#10b981' : 'transparent'};color:${filterMode === 'all' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">All (${allUsers.length})</button>
             <button data-pm1011-f="google" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'google' ? '#10b981' : 'transparent'};color:${filterMode === 'google' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">Google / Gmail</button>
             <button data-pm1011-f="paid" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(52,211,153,0.3);background:${filterMode === 'paid' ? '#10b981' : 'transparent'};color:${filterMode === 'paid' ? '#02140d' : '#d1fae5'};font-weight:700;font-size:12px;cursor:pointer;">Paid</button>
-            <input id="pm1011-search" type="text" value="${searchQ}" placeholder="Search email or name..." style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid rgba(52,211,153,0.3);background:#03120c;color:#fff;font-size:12.5px;" />
+            <input id="pm1011-search" type="text" value="${searchQ}" placeholder="Search email or name..." style="flex:1;min-width:160px;padding:7px 10px;border-radius:9px;border:1px solid rgba(52,211,153,0.3);background:var(--pm-bg,#0e0f11);color:var(--pm-text,#f4f4f5);font-size:12.5px;" />
             <button id="pm1011-csv" style="padding:7px 12px;border-radius:9px;border:none;background:#10b981;color:#02140d;font-weight:800;font-size:12px;cursor:pointer;">Export CSV</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
@@ -16396,13 +16396,13 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483635;background:rgba(2,10,7,0.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;';
     function render() {
       overlay.innerHTML = `
-        <div style="width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:18px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+        <div style="width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--pm-surface,#151619);border:1px solid var(--pm-border,rgba(255,255,255,0.12));color:var(--pm-text,#f4f4f5);border-radius:18px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div>
               <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">PERSONALIZED AI</div>
               <h3 style="margin:2px 0 0;font-size:19px;color:#fff;">AI Memory &amp; Learned Profile</h3>
             </div>
-            <button id="pm104-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+            <button id="pm104-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:18px;">&times;</button>
           </div>
           <p style="margin:0 0 14px;font-size:12.5px;color:#a7f3d0;line-height:1.5;">Pixelmorphic AI learns your projects, study goals, and preferred style from past chats automatically for a warmer, personalized experience.</p>
           <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.22);margin-bottom:14px;">
@@ -16410,7 +16410,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
             <button id="pm104-toggle" style="padding:6px 14px;border-radius:999px;border:none;font-weight:800;font-size:12px;cursor:pointer;background:${enabled ? '#10b981' : '#334155'};color:${enabled ? '#02140d' : '#e2e8f0'};">${enabled ? 'ON' : 'OFF'}</button>
           </div>
           <div style="display:flex;gap:8px;margin-bottom:14px;">
-            <input id="pm104-add-inp" type="text" placeholder="Add a custom note (optional)..." style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.3);background:#03120c;color:#fff;font-size:13px;" />
+            <input id="pm104-add-inp" type="text" placeholder="Add a custom note (optional)..." style="flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(52,211,153,0.3);background:var(--pm-bg,#0e0f11);color:var(--pm-text,#f4f4f5);font-size:13px;" />
             <button id="pm104-add-btn" style="padding:9px 14px;border-radius:10px;border:none;background:#10b981;color:#02140d;font-weight:800;font-size:12.5px;cursor:pointer;">Save</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
@@ -16480,7 +16480,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     oled:    { bg: '#000000', sidebar: '#000000', surface: '#0a0a0b', elevated: '#141416', text: '#fafafa', muted: '#8a8a90', border: 'rgba(255,255,255,0.11)', btnBg: 'rgba(255,255,255,0.07)', btnText: '#fafafa', isLight: false },
     light:   { bg: '#fbfbfa', sidebar: '#f4f4f2', surface: '#ffffff', elevated: '#f4f4f2', text: '#111113', muted: '#64666e', border: 'rgba(17,17,19,0.10)', btnBg: '#f1f1ef', btnText: '#111113', isLight: true },
     iron:    { bg: '#FAF9F5', sidebar: '#F2EFE9', surface: '#FFFFFF', elevated: '#FFFFFF', text: '#292524', muted: '#78716C', border: 'rgba(41,37,36,0.11)', btnBg: '#EDE9E0', btnText: '#292524', accentOverride: '#D97757', isLight: true },
-    cyber:   { bg: '#121018', sidebar: '#0d0b12', surface: '#191622', elevated: '#231f2f', text: '#f5f3ff', muted: '#a7a1ba', border: 'rgba(196,181,253,0.14)', btnBg: 'rgba(196,181,253,0.08)', btnText: '#ede9fe', isLight: false }
+    cyber:   { bg: '#090d16', sidebar: '#060910', surface: '#101624', elevated: '#182135', text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,0.14)', btnBg: 'rgba(148,163,184,0.08)', btnText: '#e2e8f0', accentOverride: '#6366f1', isLight: false }
   };
   function injectV105CSS() {
     if (document.getElementById('pm-v105-polish-css')) return;
@@ -17070,27 +17070,27 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483635;background:rgba(2,10,7,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;';
     function render() {
       overlay.innerHTML = `
-        <div style="width:100%;max-width:740px;max-height:92dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:20px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+        <div style="width:100%;max-width:740px;max-height:92dvh;overflow-y:auto;background:var(--pm-surface,#151619);border:1px solid var(--pm-border,rgba(255,255,255,0.12));color:var(--pm-text,#f4f4f5);border-radius:20px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div>
               <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">PIXELMORPHIC IMAGE STUDIO</div>
               <h3 style="margin:2px 0 0;font-size:19px;color:#fff;">AI Image Editor</h3>
             </div>
-            <button id="pm107-ed-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+            <button id="pm107-ed-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:18px;">&times;</button>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;">
-            <div style="padding:12px;border-radius:14px;background:rgba(3,16,11,0.85);border:1px dashed rgba(52,211,153,0.35);text-align:center;">
+            <div style="padding:12px;border-radius:14px;background:var(--pm-elevated,#1d1f24);border:1px dashed rgba(52,211,153,0.35);text-align:center;">
               <div style="font-size:12px;font-weight:700;color:#a7f3d0;margin-bottom:8px;">Original Image</div>
               ${srcImage ? `<img src="${srcImage}" alt="Original" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin:0 auto 10px;" />` : '<div style="padding:36px 10px;font-size:12.5px;color:#94a3b8;">Upload a photo or image to edit</div>'}
               <input type="file" id="pm107-ed-file" accept="image/*" style="max-width:100%;font-size:12px;color:#d1fae5;" />
             </div>
-            <div style="padding:12px;border-radius:14px;background:rgba(3,16,11,0.85);border:1px solid rgba(52,211,153,0.22);text-align:center;">
+            <div style="padding:12px;border-radius:14px;background:var(--pm-elevated,#1d1f24);border:1px solid rgba(52,211,153,0.22);text-align:center;">
               <div style="font-size:12px;font-weight:700;color:#6ee7b7;margin-bottom:8px;">AI Edited Result</div>
               ${outImage ? `<img src="${outImage}" alt="Edited" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin:0 auto 10px;" /><a href="${outImage}" target="_blank" download="pixelmorphic-edited.png" style="display:inline-block;padding:7px 14px;border-radius:9px;background:#10b981;color:#02140d;font-weight:800;font-size:12px;text-decoration:none;">Download HD Image</a>` : '<div style="padding:48px 10px;font-size:12.5px;color:#94a3b8;">Your edited image will appear here</div>'}
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            <input id="pm107-ed-prompt" type="text" placeholder="Describe your edit (e.g. Change background to luxury studio, make emerald neon theme...)" style="flex:1;min-width:220px;padding:11px 13px;border-radius:11px;border:1px solid rgba(52,211,153,0.35);background:#03120c;color:#fff;font-size:13.5px;" />
+            <input id="pm107-ed-prompt" type="text" placeholder="Describe your edit (e.g. Change background to luxury studio, make emerald neon theme...)" style="flex:1;min-width:220px;padding:11px 13px;border-radius:11px;border:1px solid rgba(52,211,153,0.35);background:var(--pm-bg,#0e0f11);color:var(--pm-text,#f4f4f5);font-size:13.5px;" />
             <button id="pm107-ed-run" style="padding:11px 20px;border-radius:11px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#02140d;font-weight:900;font-size:13.5px;cursor:pointer;">Edit Image</button>
           </div>
           <div id="pm107-ed-status" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#6ee7b7;"></div>
@@ -17413,3 +17413,77 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   document.head.appendChild(st);
 })();
 /* PM_V1091_LIGHTCREAM_END */
+
+/* PM_V110_FINAL_START */
+(function(){
+  if (window.__pmV110Final) return;
+  window.__pmV110Final = true;
+  if (!document.getElementById('pm-v110-final-css')) {
+    const st = document.createElement('style');
+    st.id = 'pm-v110-final-css';
+    st.textContent = `
+      /* 1. Center every modal close X cleanly */
+      #pm107-ed-close, #pm104-close, #pm99-close, #pm99-adm-close, #pm1011-close, .mc-modal-close {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        line-height: 1 !important;
+        font-size: 18px !important;
+      }
+      /* 2. Fix Light & Claude Cream Sidebar History text, section headers, and Profile footer wrapper */
+      body.pm-v105-light aside *,
+      body.pm-v105-light .mc-sidebar * {
+        border-color: var(--pm-border, rgba(17,17,19,0.10));
+      }
+      body.pm-v105-light aside .mc-hist-item,
+      body.pm-v105-light aside .mc-hist-item *,
+      body.pm-v105-light aside [data-thread-id],
+      body.pm-v105-light aside [data-thread-id] *,
+      body.pm-v105-light aside h4,
+      body.pm-v105-light aside small,
+      body.pm-v105-light aside span {
+        color: var(--pm-text, #1c1917) !important;
+      }
+      body.pm-v105-light #mc-profile-pill-btn,
+      body.pm-v105-light #mc-profile-pill-btn:parent {
+        background: var(--pm-surface, #ffffff) !important;
+      }
+      body.pm-v105-light aside > div:last-child {
+        background: transparent !important;
+        border-color: var(--pm-border, rgba(17,17,19,0.10)) !important;
+      }
+      /* 3. Clean executive Settings Theme Cards */
+      .mc-theme-card {
+        background: var(--pm-elevated, #1d1f24) !important;
+        border: 1px solid var(--pm-border, rgba(255,255,255,0.1)) !important;
+        color: var(--pm-text, #f4f4f5) !important;
+        border-radius: 14px !important;
+      }
+      .mc-theme-card.active {
+        border: 1.5px solid var(--pm-accent, #D97757) !important;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-accent, #D97757) 22%, transparent) !important;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  function cleanSidebarLegacyCard() {
+    document.querySelectorAll('aside div, .mc-sidebar div').forEach((el) => {
+      if (el.children.length > 4) return;
+      const t = (el.textContent || '');
+      if (t.includes('WORK, DELIVERED.') || t.includes('One brief. A clear plan.')) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
+    // Ensure parent wrapper of profile pill never shows a dark box in Light/Cream mode
+    const pill = document.getElementById('mc-profile-pill-btn');
+    if (pill && pill.parentElement && document.body.classList.contains('pm-v105-light')) {
+      pill.parentElement.style.setProperty('background', 'transparent', 'important');
+      pill.parentElement.style.setProperty('border', 'none', 'important');
+    }
+  }
+  setInterval(cleanSidebarLegacyCard, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cleanSidebarLegacyCard);
+  else cleanSidebarLegacyCard();
+})();
+/* PM_V110_FINAL_END */
