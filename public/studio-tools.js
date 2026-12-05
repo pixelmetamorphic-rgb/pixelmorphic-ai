@@ -438,6 +438,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -20080,3 +20081,46 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   }
 })();
 /* PM_V1064_COMP_END */
+
+/* PM_V1065_TEXTFILL_START */
+(function(){
+  if (document.getElementById('pm-v1065-textfill-css')) return;
+  const st = document.createElement('style');
+  st.id = 'pm-v1065-textfill-css';
+  st.textContent = `
+    html body.pm-v105-light #mc-shell-root #mc-chat-input,
+    html body.pm-v105-light #mc-shell-root #mc-img-studio-input,
+    html body.pm-v105-light #mr-shell-root #mr-query-input,
+    html body.pm-v105-light #mc-chat-input {
+      color: #0f172a !important;
+      -webkit-text-fill-color: #0f172a !important;
+      caret-color: var(--pm-accent, #0f172a) !important;
+    }
+    html body.pm-v105-light #mc-shell-root #mc-chat-input::placeholder,
+    html body.pm-v105-light #mc-shell-root #mc-img-studio-input::placeholder,
+    html body.pm-v105-light #mr-shell-root #mr-query-input::placeholder,
+    html body.pm-v105-light #mc-chat-input::placeholder {
+      color: #64748b !important;
+      -webkit-text-fill-color: #64748b !important;
+      opacity: 1 !important;
+    }
+    html body:not(.pm-v105-light) #mc-shell-root #mc-chat-input,
+    html body:not(.pm-v105-light) #mc-shell-root #mc-img-studio-input,
+    html body:not(.pm-v105-light) #mr-shell-root #mr-query-input,
+    html body:not(.pm-v105-light) #mc-chat-input {
+      color: #f8fafc !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      caret-color: var(--pm-accent, #10b981) !important;
+    }
+    html body:not(.pm-v105-light) #mc-shell-root #mc-chat-input::placeholder,
+    html body:not(.pm-v105-light) #mc-shell-root #mc-img-studio-input::placeholder,
+    html body:not(.pm-v105-light) #mr-shell-root #mr-query-input::placeholder,
+    html body:not(.pm-v105-light) #mc-chat-input::placeholder {
+      color: #94a3b8 !important;
+      -webkit-text-fill-color: #94a3b8 !important;
+      opacity: 1 !important;
+    }
+  `;
+  document.head.appendChild(st);
+})();
+/* PM_V1065_TEXTFILL_END */
