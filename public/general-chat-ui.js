@@ -15948,10 +15948,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       }
       /* 2. Gemini-App Style Clean Mobile Workspace (<= 860px) */
       @media (max-width: 860px) {
-        html, body {
-          background: #060e0b !important;
-          background-image: none !important;
-        }
+        html, body { background-image: none !important; }
         body::before, body::after {
           background-image: none !important;
           opacity: 0 !important;
@@ -16602,3 +16599,228 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else mountMemSidebarBtn();
 })();
 /* PM_V104_MEM_UI_END */
+
+/* PM_V105_POLISH_START */
+(function(){
+  if (window.__pmV105PolishInit) return;
+  window.__pmV105PolishInit = true;
+  const THEME_PALETTES = {
+    emerald: { bg: '#060e0b', surface: '#0b1b15', text: '#ecfdf5', muted: '#a7f3d0', border: 'rgba(52,211,153,0.22)', isLight: false },
+    dark:    { bg: '#0b0f17', surface: '#111827', text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,0.22)', isLight: false },
+    oled:    { bg: '#000000', surface: '#0a0a0a', text: '#f8fafc', muted: '#94a3b8', border: 'rgba(255,255,255,0.16)', isLight: false },
+    light:   { bg: '#f8fafc', surface: '#ffffff', text: '#0f172a', muted: '#475569', border: 'rgba(15,23,42,0.14)', isLight: true },
+    iron:    { bg: '#070c12', surface: '#0f1722', text: '#e2e8f0', muted: '#94a3b8', border: 'rgba(56,189,248,0.25)', isLight: false },
+    cyber:   { bg: '#0d0914', surface: '#171024', text: '#f5f3ff', muted: '#c4b5fd', border: 'rgba(249,115,22,0.28)', isLight: false }
+  };
+  function injectV105CSS() {
+    if (document.getElementById('pm-v105-polish-css')) return;
+    const st = document.createElement('style');
+    st.id = 'pm-v105-polish-css';
+    st.textContent = `
+      :root {
+        --pm-accent: #10b981;
+        --pm-bg: #060e0b;
+        --pm-surface: #0b1b15;
+        --pm-text: #ecfdf5;
+        --pm-muted: #a7f3d0;
+        --pm-border: rgba(52,211,153,0.22);
+      }
+      html, body, main, #mc-dedicated-host-slot, #mr-dedicated-host-slot {
+        background-color: var(--pm-bg) !important;
+        color: var(--pm-text) !important;
+      }
+      /* Apply user-chosen Accent Color cleanly across active pills, send button, and focus rings */
+      #mc-send-btn, .mc-send-btn, .mc-pill-btn.active, .mc-tab-btn.active {
+        background: var(--pm-accent) !important;
+        border-color: var(--pm-accent) !important;
+        color: #02140d !important;
+      }
+      .mc-composer:focus-within, .mc-composer-box:focus-within {
+        border-color: var(--pm-accent) !important;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-accent) 28%, transparent) !important;
+      }
+      #mc-chat-input {
+        caret-color: var(--pm-accent) !important;
+        color: var(--pm-text) !important;
+      }
+      body.pm-v105-light .mc-composer,
+      body.pm-v105-light .mc-composer-box {
+        background: #ffffff !important;
+        border: 1px solid rgba(15,23,42,0.16) !important;
+        color: #0f172a !important;
+      }
+      body.pm-v105-light .mc-msg-assistant,
+      body.pm-v105-light .mc-msg-assistant *,
+      body.pm-v105-light .mc-answer-body,
+      body.pm-v105-light .mc-answer-body *,
+      body.pm-v105-light .mc-topbar,
+      body.pm-v105-light .mc-topbar * {
+        color: #0f172a !important;
+      }
+      body.pm-v105-light .mc-topbar {
+        background: rgba(255,255,255,0.95) !important;
+        border-bottom: 1px solid rgba(15,23,42,0.1) !important;
+      }
+      /* Smart Spell Suggestion Chip Bar */
+      #pm105-spell-bar {
+        display: none;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 6px 10px;
+        margin: 0 0 8px 0;
+        border-radius: 12px;
+        background: color-mix(in srgb, var(--pm-accent) 12%, var(--pm-surface));
+        border: 1px solid color-mix(in srgb, var(--pm-accent) 38%, transparent);
+        font-size: 12.5px;
+        color: var(--pm-text);
+      }
+      .pm105-spell-chip {
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: none;
+        background: var(--pm-accent);
+        color: #02140d;
+        font-weight: 800;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      /* Clean Gemini-App Mobile Polish */
+      @media (max-width: 860px) {
+        .mc-composer, .mc-composer-box {
+          background: var(--pm-surface) !important;
+          border: 1px solid var(--pm-border) !important;
+          border-radius: 24px !important;
+          padding: 10px 12px !important;
+          margin-bottom: 6px !important;
+        }
+        #mc-chat-input {
+          min-height: 40px !important;
+          font-size: 15.5px !important;
+          padding: 6px 4px !important;
+        }
+        .mc-msg-user {
+          border-radius: 18px 18px 4px 18px !important;
+          margin-bottom: 10px !important;
+        }
+        .mc-msg-assistant, .mc-bubble-ai {
+          border-radius: 18px !important;
+          margin-bottom: 14px !important;
+          border: 1px solid var(--pm-border) !important;
+        }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  function applyThemeAndAccentV105() {
+    try {
+      injectV105CSS();
+      const raw = JSON.parse(localStorage.getItem('pm_user_settings_v53') || '{}');
+      const mode = (raw && raw.themeMode && THEME_PALETTES[raw.themeMode]) ? raw.themeMode : 'emerald';
+      const accent = (raw && raw.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(raw.accentColor)) ? raw.accentColor : '#10b981';
+      const pal = THEME_PALETTES[mode];
+      const root = document.documentElement;
+      root.style.setProperty('--pm-accent', accent);
+      root.style.setProperty('--pm-bg', pal.bg);
+      root.style.setProperty('--pm-surface', pal.surface);
+      root.style.setProperty('--pm-text', pal.text);
+      root.style.setProperty('--pm-muted', pal.muted);
+      root.style.setProperty('--pm-border', pal.border);
+      document.body.classList.toggle('pm-v105-light', Boolean(pal.isLight));
+      document.body.classList.toggle('pm-v94-dark', !pal.isLight);
+    } catch (_) {}
+  }
+  // Stop placeholder blinking between "Ask anything..." and "Ask Pixelmorphic..."
+  function lockSteadyPlaceholder() {
+    const inp = document.getElementById('mc-chat-input');
+    if (!inp || inp.__pmV105PlaceholderLocked) return;
+    inp.__pmV105PlaceholderLocked = true;
+    inp.setAttribute('spellcheck', 'true');
+    inp.setAttribute('autocorrect', 'on');
+    const steadyText = 'Ask Pixelmorphic AI...';
+    inp.setAttribute('placeholder', steadyText);
+    try {
+      const desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'placeholder');
+      if (desc && desc.set) {
+        Object.defineProperty(inp, 'placeholder', {
+          get() { return steadyText; },
+          set(v) {
+            const s = String(v || '');
+            // Allow intentional mode prompts like "PDF topic..." or "Image prompt...", block Ask anything / Ask Pixelmorphic flicker
+            if (/asks+(anything|pixelmorphic)/i.test(s)) desc.set.call(this, steadyText);
+            else desc.set.call(this, s || steadyText);
+          },
+          configurable: true
+        });
+      }
+    } catch (_) {}
+  }
+  // Lightweight Smart Typo Suggestion Engine (zero latency, zero API cost)
+  const TYPO_MAP = {
+    pyhton: 'python', phyton: 'python', javasript: 'javascript', javscript: 'javascript',
+    acounting: 'accounting', accountng: 'accounting', depreciaton: 'depreciation', depriciation: 'depreciation',
+    websit: 'website', webiste: 'website', pixelmorhic: 'pixelmorphic', pixolmorphic: 'pixelmorphic',
+    artifical: 'artificial', inteligance: 'intelligence', inteligence: 'intelligence',
+    resum: 'resume', bussiness: 'business', buisness: 'business', scince: 'science',
+    caluclate: 'calculate', calculat: 'calculate', explian: 'explain', expalin: 'explain',
+    sumarize: 'summarize', summery: 'summary', queston: 'question', qustion: 'question',
+    progamming: 'programming', programing: 'programming', developement: 'development',
+    algoritm: 'algorithm', databse: 'database', machne: 'machine', lerning: 'learning',
+    diffrence: 'difference', deferance: 'difference', exmaple: 'example', exmple: 'example',
+    interset: 'interest', preimium: 'premium', ambiusius: 'ambitious', discription: 'description',
+    plateform: 'platform', linkdin: 'linkedin', whatsaap: 'whatsapp', freind: 'friend',
+    recieve: 'receive', teh: 'the', becuase: 'because', enviroment: 'environment',
+    goverment: 'government', definaton: 'definition', eqaution: 'equation', balence: 'balance'
+  };
+  function bindSpellSuggester() {
+    const inp = document.getElementById('mc-chat-input');
+    if (!inp || inp.__pmV105SpellBound) return;
+    inp.__pmV105SpellBound = true;
+    let bar = document.getElementById('pm105-spell-bar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pm105-spell-bar';
+      inp.insertAdjacentElement('beforebegin', bar);
+    }
+    const checkSpelling = () => {
+      const val = inp.value || '';
+      const words = val.match(/[A-Za-z]{3,}/g) || [];
+      const fixes = [];
+      const seen = new Set();
+      for (const w of words) {
+        const low = w.toLowerCase();
+        if (TYPO_MAP[low] && !seen.has(low)) {
+          seen.add(low);
+          fixes.push({ wrong: w, right: TYPO_MAP[low] });
+        }
+      }
+      if (!fixes.length) {
+        bar.style.display = 'none';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = '<span style="font-weight:700;opacity:0.9;">Did you mean:</span>'
+        + fixes.slice(0, 3).map((fx) => '<button type="button" class="pm105-spell-chip" data-wrong="' + fx.wrong + '" data-right="' + fx.right + '">' + fx.right + '</button>').join('');
+      bar.querySelectorAll('.pm105-spell-chip').forEach((chip) => {
+        chip.onclick = () => {
+          const w = chip.getAttribute('data-wrong');
+          const r = chip.getAttribute('data-right');
+          const re = new RegExp('\\b' + w + '\\b', 'gi');
+          inp.value = inp.value.replace(re, r);
+          inp.focus();
+          checkSpelling();
+        };
+      });
+    };
+    inp.addEventListener('input', checkSpelling);
+  }
+  function tickV105() {
+    applyThemeAndAccentV105();
+    lockSteadyPlaceholder();
+    bindSpellSuggester();
+  }
+  setInterval(tickV105, 1000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tickV105);
+  else tickV105();
+})();
+/* PM_V105_POLISH_END */
