@@ -443,6 +443,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -19553,12 +19554,12 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   if (window.__pmV105PolishInit) return;
   window.__pmV105PolishInit = true;
   const THEME_PALETTES = {
-    emerald: { bg: '#111214', surface: '#18191c', text: '#f4f4f5', muted: '#a1a1aa', border: 'rgba(255,255,255,0.09)', isLight: false },
-    dark:    { bg: '#141413', surface: '#1c1c1a', text: '#f5f5f4', muted: '#a8a29e', border: 'rgba(255,255,255,0.09)', isLight: false },
-    oled:    { bg: '#000000', surface: '#0a0a0a', text: '#f8fafc', muted: '#94a3b8', border: 'rgba(255,255,255,0.16)', isLight: false },
-    light:   { bg: '#f8fafc', surface: '#ffffff', text: '#0f172a', muted: '#475569', border: 'rgba(15,23,42,0.14)', isLight: true },
-    iron:    { bg: '#070c12', surface: '#0f1722', text: '#e2e8f0', muted: '#94a3b8', border: 'rgba(56,189,248,0.25)', isLight: false },
-    cyber:   { bg: '#0d0914', surface: '#171024', text: '#f5f3ff', muted: '#c4b5fd', border: 'rgba(249,115,22,0.28)', isLight: false }
+    emerald: { bg: '#0e0f11', sidebar: '#0a0b0d', surface: '#151619', elevated: '#1d1f24', text: '#f4f4f5', muted: '#9397a0', border: 'rgba(255,255,255,0.08)', btnBg: 'rgba(255,255,255,0.05)', btnText: '#e4e4e7', isLight: false },
+    dark:    { bg: '#181715', sidebar: '#131210', surface: '#21201d', elevated: '#2b2926', text: '#f5f3ef', muted: '#a39e93', border: 'rgba(255,255,255,0.09)', btnBg: 'rgba(255,255,255,0.06)', btnText: '#f5f3ef', isLight: false },
+    oled:    { bg: '#000000', sidebar: '#000000', surface: '#0a0a0b', elevated: '#141416', text: '#fafafa', muted: '#8a8a90', border: 'rgba(255,255,255,0.11)', btnBg: 'rgba(255,255,255,0.07)', btnText: '#fafafa', isLight: false },
+    light:   { bg: '#fbfbfa', sidebar: '#f4f4f2', surface: '#ffffff', elevated: '#f4f4f2', text: '#111113', muted: '#64666e', border: 'rgba(17,17,19,0.10)', btnBg: '#f1f1ef', btnText: '#111113', isLight: true },
+    iron:    { bg: '#090c12', sidebar: '#06080d', surface: '#10151f', elevated: '#182030', text: '#f1f5f9', muted: '#94a3b8', border: 'rgba(148,163,184,0.14)', btnBg: 'rgba(148,163,184,0.08)', btnText: '#e2e8f0', isLight: false },
+    cyber:   { bg: '#121018', sidebar: '#0d0b12', surface: '#191622', elevated: '#231f2f', text: '#f5f3ff', muted: '#a7a1ba', border: 'rgba(196,181,253,0.14)', btnBg: 'rgba(196,181,253,0.08)', btnText: '#ede9fe', isLight: false }
   };
   function injectV105CSS() {
     if (document.getElementById('pm-v105-polish-css')) return;
@@ -19674,6 +19675,10 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       root.style.setProperty('--pm-text', pal.text);
       root.style.setProperty('--pm-muted', pal.muted);
       root.style.setProperty('--pm-border', pal.border);
+      root.style.setProperty('--pm-sidebar', pal.sidebar || pal.bg);
+      root.style.setProperty('--pm-elevated', pal.elevated || pal.surface);
+      root.style.setProperty('--pm-btn-bg', pal.btnBg || 'rgba(255,255,255,0.06)');
+      root.style.setProperty('--pm-btn-text', pal.btnText || pal.text);
       document.body.classList.toggle('pm-v105-light', Boolean(pal.isLight));
       document.body.classList.toggle('pm-v94-dark', !pal.isLight);
     } catch (_) {}
@@ -20275,118 +20280,155 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
 })();
 /* PM_V107_STUDIO_UI_END */
 
-/* PM_V108_LUXURY_START */
+/* PM_V109_BRANDSTACK_START */
 (function(){
-  if (document.getElementById('pm-v108-luxury-css')) return;
+  if (document.getElementById('pm-v109-brandstack-css')) return;
   const st = document.createElement('style');
-  st.id = 'pm-v108-luxury-css';
+  st.id = 'pm-v109-brandstack-css';
   st.textContent = `
-    /* Luxury Neutral Studio Aesthetic (Claude / Linear / Vercel Inspired) */
-    body:not(.pm-v105-light) {
-      background: var(--pm-bg, #111214) !important;
+    /* Million-Dollar Unified Brand Color Stack */
+    html, body, main, #mc-dedicated-host-slot, #mr-dedicated-host-slot {
+      background: var(--pm-bg, #0e0f11) !important;
       color: var(--pm-text, #f4f4f5) !important;
-      font-feature-settings: "cv02","cv03","cv04","cv11";
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    /* Quiet Neutral Sidebar */
-    body:not(.pm-v105-light) aside,
-    body:not(.pm-v105-light) .mc-sidebar {
-      background: #0d0e10 !important;
-      border-right: 1px solid rgba(255,255,255,0.07) !important;
+    /* 1. Unified Sidebar (Adapts cleanly to EVERY theme including Light!) */
+    aside, .mc-sidebar {
+      background: var(--pm-sidebar, #0a0b0d) !important;
+      border-right: 1px solid var(--pm-border, rgba(255,255,255,0.08)) !important;
+      color: var(--pm-text, #f4f4f5) !important;
     }
-    #pm103-side-pdf:hover, #pm104-side-mem:hover {
-      background: rgba(255,255,255,0.06) !important;
-      color: #ffffff !important;
+    aside button, aside a, .mc-sidebar button, .mc-sidebar a {
+      color: var(--pm-muted, #9397a0) !important;
+      border-color: transparent !important;
+      background: transparent !important;
+      border-radius: 10px !important;
+      font-weight: 500 !important;
+      transition: background 0.14s ease, color 0.14s ease !important;
+    }
+    aside button:hover, aside a:hover, .mc-sidebar button:hover, .mc-sidebar a:hover {
+      background: var(--pm-btn-bg, rgba(255,255,255,0.06)) !important;
+      color: var(--pm-text, #f4f4f5) !important;
+    }
+    aside button.active, aside a.active, .mc-sidebar .active {
+      background: var(--pm-elevated, #1d1f24) !important;
+      color: var(--pm-text, #f4f4f5) !important;
+      border: 1px solid var(--pm-border, rgba(255,255,255,0.1)) !important;
+      font-weight: 600 !important;
+      box-shadow: none !important;
     }
     #pm103-side-pdf span:last-child, #pm104-side-mem span:last-child {
-      background: rgba(255,255,255,0.08) !important;
-      color: #a1a1aa !important;
-      font-weight: 600 !important;
+      background: var(--pm-btn-bg, rgba(255,255,255,0.08)) !important;
+      color: var(--pm-muted, #9397a0) !important;
       font-size: 9.5px !important;
-      letter-spacing: 0.04em;
+      font-weight: 600 !important;
     }
-    /* Calm Matte Welcome Card (No Neon Box) */
-    body:not(.pm-v105-light) #mc-shell-root .mc-welcome-card,
-    body:not(.pm-v105-light) #mc-shell-root [style*="PIXELMORPHIC AI WORKSPACE"] {
-      background: #18191c !important;
-      border: 1px solid rgba(255,255,255,0.08) !important;
-      border-radius: 18px !important;
+    /* 2. Refined Topbar & Calm Settings Pill (Zero Neon Green Pill) */
+    header, .mc-topbar, .mr-topbar {
+      background: var(--pm-bg, #0e0f11) !important;
+      border-bottom: 1px solid var(--pm-border, rgba(255,255,255,0.08)) !important;
+      box-shadow: none !important;
     }
-    /* Refined Claude-Style Elevated Composer */
-    body:not(.pm-v105-light) #mc-composer-box,
-    body:not(.pm-v105-light) .mc-composer,
-    body:not(.pm-v105-light) .mc-composer-box {
-      background: #1c1d21 !important;
-      border: 1px solid rgba(255,255,255,0.11) !important;
-      border-radius: 20px !important;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.34) !important;
-    }
-    body:not(.pm-v105-light) #mc-composer-box:focus-within,
-    body:not(.pm-v105-light) .mc-composer:focus-within {
-      border-color: rgba(255,255,255,0.24) !important;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.45) !important;
-    }
-    /* Monochrome Subtle Action Pills (Zero Neon Outlines) */
-    body:not(.pm-v105-light) .mc-controls-row button:not(#mc-send-btn),
-    body:not(.pm-v105-light) .mc-controls-row select,
-    body:not(.pm-v105-light) #mc-model-select,
-    body:not(.pm-v105-light) #mc-plus-btn {
-      background: rgba(255,255,255,0.05) !important;
-      border: 1px solid rgba(255,255,255,0.09) !important;
-      color: #d4d4d8 !important;
+    header button, header a, .mc-topbar button {
+      background: var(--pm-btn-bg, rgba(255,255,255,0.05)) !important;
+      color: var(--pm-btn-text, #e4e4e7) !important;
+      border: 1px solid var(--pm-border, rgba(255,255,255,0.09)) !important;
+      box-shadow: none !important;
       border-radius: 10px !important;
+      font-weight: 600 !important;
     }
-    body:not(.pm-v105-light) .mc-controls-row button:not(#mc-send-btn):hover {
-      background: rgba(255,255,255,0.1) !important;
-      color: #ffffff !important;
+    header button:hover, header a:hover {
+      border-color: var(--pm-accent, #10b981) !important;
+      color: var(--pm-text, #ffffff) !important;
     }
-    body:not(.pm-v105-light) .mc-controls-row .mc-pill-btn.active {
-      background: rgba(255,255,255,0.13) !important;
-      border-color: rgba(255,255,255,0.24) !important;
-      color: #ffffff !important;
+    /* 3. Editorial Welcome Card & Study Workspace Panels */
+    #mc-shell-root .mc-welcome-card,
+    #mc-shell-root [style*="PIXELMORPHIC AI WORKSPACE"],
+    .mc-study-card, .mc-study-preset-card {
+      background: var(--pm-surface, #151619) !important;
+      border: 1px solid var(--pm-border, rgba(255,255,255,0.08)) !important;
+      color: var(--pm-text, #f4f4f5) !important;
+      border-radius: 16px !important;
+      box-shadow: none !important;
     }
-    /* Single Clean Accent on Send Button */
+    .mc-study-preset-card.active, .mc-study-subj-btn.active {
+      background: var(--pm-elevated, #1d1f24) !important;
+      border-color: var(--pm-accent, #10b981) !important;
+      color: var(--pm-text, #ffffff) !important;
+    }
+    /* 4. Elevated Claude/Linear-Grade Composer */
+    #mc-composer-box, .mc-composer, .mc-composer-box {
+      background: var(--pm-elevated, #1d1f24) !important;
+      border: 1px solid var(--pm-border, rgba(255,255,255,0.11)) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22) !important;
+    }
+    #mc-composer-box:focus-within, .mc-composer:focus-within {
+      border-color: color-mix(in srgb, var(--pm-accent, #10b981) 55%, var(--pm-border)) !important;
+    }
+    .mc-controls-row button:not(#mc-send-btn),
+    .mc-controls-row select,
+    #mc-model-select, #mc-plus-btn {
+      background: var(--pm-btn-bg, rgba(255,255,255,0.05)) !important;
+      border: 1px solid var(--pm-border, rgba(255,255,255,0.09)) !important;
+      color: var(--pm-btn-text, #e4e4e7) !important;
+      border-radius: 10px !important;
+      box-shadow: none !important;
+    }
+    .mc-controls-row .mc-pill-btn.active {
+      background: color-mix(in srgb, var(--pm-accent, #10b981) 16%, var(--pm-elevated)) !important;
+      border-color: color-mix(in srgb, var(--pm-accent, #10b981) 55%, transparent) !important;
+      color: var(--pm-text, #ffffff) !important;
+    }
     #mc-send-btn {
-      background: var(--pm-accent, #f4f4f5) !important;
-      color: #09090b !important;
+      background: var(--pm-accent, #10b981) !important;
+      color: #ffffff !important;
       border: none !important;
       border-radius: 12px !important;
-      font-weight: 700 !important;
+      box-shadow: none !important;
     }
-    /* Clean Matte Assistant Messages & Tables */
-    body:not(.pm-v105-light) #mc-shell-root .mc-msg-assistant,
-    body:not(.pm-v105-light) #mc-shell-root .mc-bubble-ai {
-      background: #16171a !important;
-      border: 1px solid rgba(255,255,255,0.07) !important;
-      border-radius: 16px !important;
-    }
-    body:not(.pm-v105-light) #mc-shell-root table {
-      background: #141518 !important;
-      border-color: rgba(255,255,255,0.09) !important;
-    }
-    body:not(.pm-v105-light) #mc-shell-root table th {
-      background: #1e2025 !important;
+    /* 5. Quiet Luxury Outer Showcase (Neutral Obsidian instead of Neon Green Wash) */
+    #pm-v92-outer-showcase {
+      background: radial-gradient(circle at 50% -10%, #1c1f24 0%, #0d0e11 45%, #090a0c 100%) !important;
       color: #f4f4f5 !important;
     }
-    body:not(.pm-v105-light) #mc-shell-root table td {
-      background: #141518 !important;
-      color: #e4e4e7 !important;
-    }
-    /* Clean Neutral Topbar */
-    body:not(.pm-v105-light) header,
-    body:not(.pm-v105-light) .mc-topbar {
-      background: rgba(17,18,20,0.92) !important;
+    #pm-v92-outer-showcase .pm92-nav {
+      background: rgba(13,14,17,0.85) !important;
       border-bottom: 1px solid rgba(255,255,255,0.07) !important;
     }
-    /* Clean Pure Neutral Light Mode */
-    body.pm-v105-light {
-      background: #ffffff !important;
+    #pm-v92-outer-showcase .pm92-pill {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.12) !important;
+      color: #d4d4d8 !important;
     }
-    body.pm-v105-light #mc-shell-root .mc-welcome-card {
-      background: #f8fafc !important;
-      border: 1px solid #e2e8f0 !important;
+    #pm-v92-outer-showcase .pm92-h1 span {
+      color: #34d399 !important;
+    }
+    #pm-v92-outer-showcase .pm92-sub {
+      color: #a1a1aa !important;
+    }
+    #pm-v92-outer-showcase .pm92-card,
+    #pm-v92-outer-showcase .pm100-box,
+    #pm-v92-outer-showcase .pm92-plans {
+      background: #141518 !important;
+      border: 1px solid rgba(255,255,255,0.08) !important;
+      color: #e4e4e7 !important;
+    }
+    #pm-v92-outer-showcase .pm92-card p {
+      color: #a1a1aa !important;
+    }
+    #pm-v92-outer-showcase .pm92-btn-primary {
+      background: #f4f4f5 !important;
+      color: #09090b !important;
+      box-shadow: none !important;
+    }
+    #pm-v92-outer-showcase .pm92-btn-ghost {
+      background: rgba(255,255,255,0.05) !important;
+      border: 1px solid rgba(255,255,255,0.12) !important;
+      color: #e4e4e7 !important;
     }
   `;
   document.head.appendChild(st);
 })();
-/* PM_V108_LUXURY_END */
+/* PM_V109_BRANDSTACK_END */
