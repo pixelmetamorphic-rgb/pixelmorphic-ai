@@ -436,6 +436,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -18621,147 +18622,6 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
 })();
 /* PM_V92_END */
 
-/* PM_V94_START */
-(function(){
-  if (window.__pmV94Init) return;
-  window.__pmV94Init = true;
-  function injectV94ContrastCSS() {
-    if (document.getElementById('pm-v94-contrast-css')) return;
-    const st = document.createElement('style');
-    st.id = 'pm-v94-contrast-css';
-    st.textContent = `
-      body.pm-v94-dark .mc-msg-assistant,
-      body.pm-v94-dark .mc-msg-assistant *:not(code):not(pre):not(button):not(a),
-      body.pm-v94-dark .mc-answer-body,
-      body.pm-v94-dark .mc-answer-body *:not(code):not(pre):not(button):not(a),
-      body.pm-v94-dark .mc-markdown,
-      body.pm-v94-dark .mc-markdown *:not(code):not(pre):not(button):not(a),
-      body.pm-v94-dark .mc-card,
-      body.pm-v94-dark .mc-card p,
-      body.pm-v94-dark .mc-card li,
-      body.pm-v94-dark .mc-card h1,
-      body.pm-v94-dark .mc-card h2,
-      body.pm-v94-dark .mc-card h3,
-      body.pm-v94-dark .mc-card h4,
-      body.pm-v94-dark .mc-bubble-ai,
-      body.pm-v94-dark .mc-bubble-ai *:not(code):not(pre):not(button):not(a) {
-        color: #e6f7ef !important;
-      }
-      body.pm-v94-dark .mc-msg-assistant strong,
-      body.pm-v94-dark .mc-msg-assistant b,
-      body.pm-v94-dark .mc-answer-body strong,
-      body.pm-v94-dark .mc-answer-body b,
-      body.pm-v94-dark .mc-markdown strong,
-      body.pm-v94-dark .mc-bubble-ai strong {
-        color: #ffffff !important;
-      }
-      body.pm-v94-dark .mc-msg-assistant h1,
-      body.pm-v94-dark .mc-msg-assistant h2,
-      body.pm-v94-dark .mc-msg-assistant h3,
-      body.pm-v94-dark .mc-msg-assistant h4,
-      body.pm-v94-dark .mc-answer-body h1,
-      body.pm-v94-dark .mc-answer-body h2,
-      body.pm-v94-dark .mc-answer-body h3,
-      body.pm-v94-dark .mc-answer-body h4,
-      body.pm-v94-dark .mc-bubble-ai h1,
-      body.pm-v94-dark .mc-bubble-ai h2,
-      body.pm-v94-dark .mc-bubble-ai h3,
-      body.pm-v94-dark .mc-bubble-ai h4 {
-        color: #6ee7b7 !important;
-        margin-top: 14px;
-        margin-bottom: 6px;
-      }
-      body.pm-v94-dark table {
-        border-collapse: collapse !important;
-        width: 100% !important;
-        background: #061812 !important;
-        border: 1px solid rgba(52, 211, 153, 0.28) !important;
-        border-radius: 10px !important;
-        overflow: hidden !important;
-      }
-      body.pm-v94-dark table thead,
-      body.pm-v94-dark table thead tr,
-      body.pm-v94-dark table th {
-        background: #0c3325 !important;
-        color: #a7f3d0 !important;
-        border-color: rgba(52, 211, 153, 0.28) !important;
-        font-weight: 700 !important;
-      }
-      body.pm-v94-dark table tbody tr,
-      body.pm-v94-dark table td {
-        background: #071d15 !important;
-        color: #ecfdf5 !important;
-        border-color: rgba(52, 211, 153, 0.2) !important;
-      }
-      body.pm-v94-dark table tbody tr:nth-child(even) td {
-        background: #0a261c !important;
-      }
-      body.pm-v94-dark code {
-        background: #0a291e !important;
-        color: #6ee7b7 !important;
-        padding: 2px 5px;
-        border-radius: 5px;
-      }
-      body.pm-v94-dark pre,
-      body.pm-v94-dark pre code {
-        background: #04120d !important;
-        color: #d1fae5 !important;
-      }
-    `;
-    document.head.appendChild(st);
-  }
-  function detectAndApplyDarkContrast() {
-    try {
-      injectV94ContrastCSS();
-      const bg = getComputedStyle(document.body).backgroundColor || '';
-      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      let isDark = true;
-      if (m) {
-        const lum = (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3]));
-        isDark = lum < 140;
-      }
-      document.body.classList.toggle('pm-v94-dark', isDark);
-      if (isDark) {
-        // Fix bright white Study Workspace header bar + dark inline text inside assistant replies
-        document.querySelectorAll('div, header, section').forEach((el) => {
-          const txt = (el.textContent || '');
-          if (txt.includes('Academic Study Workspace') && el.getBoundingClientRect().height < 140 && el.getBoundingClientRect().height > 30) {
-            el.style.setProperty('background', 'linear-gradient(135deg, #072219, #051812)', 'important');
-            el.style.setProperty('border', '1px solid rgba(52,211,153,0.28)', 'important');
-            el.style.setProperty('color', '#ecfdf5', 'important');
-          }
-        });
-        // Fix raw #### headings and dark inline-styled text inside rendered response blocks
-        document.querySelectorAll('p, li, td, th, div').forEach((el) => {
-          if (el.closest('nav, aside, header, #pm-v92-outer-showcase, #pm-v88-auth-overlay, button')) return;
-          if (el.children.length === 0 && /^#{3,5}\s+/.test((el.textContent || '').trim())) {
-            el.textContent = el.textContent.trim().replace(/^#{3,5}\s+/, '');
-            el.style.setProperty('color', '#6ee7b7', 'important');
-            el.style.setProperty('font-weight', '800', 'important');
-            el.style.setProperty('font-size', '15.5px', 'important');
-            el.style.setProperty('margin-top', '12px', 'important');
-          }
-          const c = getComputedStyle(el).color || '';
-          const cm = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-          if (cm && el.closest('[class*="mc-"], main, #mc-thread, #mc-chat-thread, #mc-study-thread')) {
-            const textLum = 0.299 * Number(cm[1]) + 0.587 * Number(cm[2]) + 0.114 * Number(cm[3]);
-            const elBg = getComputedStyle(el).backgroundColor || '';
-            const bm = elBg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
-            const hasLightBg = bm && (bm[4] === undefined || Number(bm[4]) > 0.4) && (0.299 * Number(bm[1]) + 0.587 * Number(bm[2]) + 0.114 * Number(bm[3])) > 160;
-            if (textLum < 120 && !hasLightBg) {
-              el.style.setProperty('color', '#e6f7ef', 'important');
-            }
-          }
-        });
-      }
-    } catch (_) {}
-  }
-  setInterval(detectAndApplyDarkContrast, 2500);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', detectAndApplyDarkContrast);
-  else detectAndApplyDarkContrast();
-})();
-/* PM_V94_END */
-
 /* PM_V96_MOBILE_START */
 (function(){
   if (window.__pmV96MobileInit) return;
@@ -20041,3 +19901,119 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   }
 })();
 /* PM_V1062_NOGLOW_END */
+
+/* PM_V1063_AUTOTHEME_START */
+(function(){
+  if (window.__pmV1063AutoTheme) return;
+  window.__pmV1063AutoTheme = true;
+  function injectAutoThemeCSS() {
+    if (document.getElementById('pm-v1063-autotheme-css')) return;
+    const st = document.createElement('style');
+    st.id = 'pm-v1063-autotheme-css';
+    st.textContent = `
+      /* Universal Auto-Contrast Text, Headings, Cards & Tables driven by Theme Variables */
+      #mc-shell-root .mc-msg-assistant,
+      #mc-shell-root .mc-msg-assistant p,
+      #mc-shell-root .mc-msg-assistant li,
+      #mc-shell-root .mc-msg-assistant span,
+      #mc-shell-root .mc-msg-assistant div,
+      #mc-shell-root .mc-answer-body,
+      #mc-shell-root .mc-answer-body *,
+      #mc-shell-root .mc-markdown,
+      #mc-shell-root .mc-markdown *,
+      #mc-shell-root .mc-bubble-ai,
+      #mc-shell-root .mc-bubble-ai *,
+      #mc-shell-root .mc-numbered-line,
+      #mc-shell-root .mc-numbered-line * {
+        color: var(--pm-text) !important;
+      }
+      #mc-shell-root .mc-msg-assistant strong,
+      #mc-shell-root .mc-msg-assistant b,
+      #mc-shell-root .mc-answer-body strong,
+      #mc-shell-root .mc-answer-body b,
+      #mc-shell-root .mc-bubble-ai strong {
+        color: var(--pm-strong, var(--pm-text)) !important;
+        font-weight: 700 !important;
+      }
+      #mc-shell-root .mc-msg-assistant h1,
+      #mc-shell-root .mc-msg-assistant h2,
+      #mc-shell-root .mc-msg-assistant h3,
+      #mc-shell-root .mc-msg-assistant h4,
+      #mc-shell-root .mc-answer-body h1,
+      #mc-shell-root .mc-answer-body h2,
+      #mc-shell-root .mc-answer-body h3,
+      #mc-shell-root .mc-answer-body h4 {
+        color: var(--pm-heading, var(--pm-accent)) !important;
+      }
+      #mc-shell-root .mc-msg-assistant a,
+      #mc-shell-root .mc-answer-body a {
+        color: var(--pm-accent) !important;
+      }
+      /* Cards & Tables adapt automatically to Light vs Dark themes */
+      #mc-shell-root .mc-msg-assistant,
+      #mc-shell-root .mc-bubble-ai,
+      #mc-shell-root .mc-card {
+        background: var(--pm-surface) !important;
+        border-color: var(--pm-border) !important;
+      }
+      #mc-shell-root table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        background: var(--pm-surface) !important;
+        border: 1px solid var(--pm-border) !important;
+      }
+      #mc-shell-root table th {
+        background: var(--pm-table-head, var(--pm-surface)) !important;
+        color: var(--pm-strong, var(--pm-text)) !important;
+        border: 1px solid var(--pm-border) !important;
+        font-weight: 700 !important;
+      }
+      #mc-shell-root table td {
+        background: var(--pm-surface) !important;
+        color: var(--pm-text) !important;
+        border: 1px solid var(--pm-border) !important;
+      }
+      #mc-shell-root code {
+        background: var(--pm-code-bg, rgba(16,185,129,0.12)) !important;
+        color: var(--pm-code-fg, var(--pm-accent)) !important;
+        padding: 2px 5px;
+        border-radius: 5px;
+      }
+      /* Light theme crisp overrides */
+      body.pm-v105-light {
+        --pm-strong: #020617;
+        --pm-heading: #065f46;
+        --pm-table-head: #f1f5f9;
+        --pm-code-bg: #f1f5f9;
+        --pm-code-fg: #047857;
+      }
+      body.pm-v105-light #mc-shell-root .mc-title,
+      body.pm-v105-light #mc-shell-root .mc-topbar {
+        color: #0f172a !important;
+      }
+      /* Dark / Emerald / OLED / Iron / Cyber crisp overrides */
+      body:not(.pm-v105-light) {
+        --pm-strong: #ffffff;
+        --pm-heading: var(--pm-accent, #6ee7b7);
+        --pm-table-head: #0c2b20;
+        --pm-code-bg: #072219;
+        --pm-code-fg: #6ee7b7;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  // Strip any stale inline color styles from assistant replies so CSS theme variables ALWAYS win
+  function clearStaleInlineColors() {
+    injectAutoThemeCSS();
+    const root = document.getElementById('mc-shell-root');
+    if (!root) return;
+    root.querySelectorAll('.mc-msg-assistant [style*="color"], .mc-answer-body [style*="color"], .mc-numbered-line[style*="color"]').forEach((el) => {
+      if (el.closest('button, a, pre, code')) return;
+      el.style.removeProperty('color');
+    });
+  }
+  setInterval(clearStaleInlineColors, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clearStaleInlineColors);
+  else clearStaleInlineColors();
+})();
+/* PM_V1063_AUTOTHEME_END */
