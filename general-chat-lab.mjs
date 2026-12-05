@@ -2219,7 +2219,7 @@ function buildAnatomicalDiagramPrompt(rawSubject, fullPrompt) {
 
   return {
     engineId: 'engine-1-human-photorealism',
-    falEndpoint: isUltra ? 'https://fal.run/fal-ai/flux/dev' : 'https://fal.run/fal-ai/flux/schnell',
+    falEndpoint: isUltra ? 'https://fal.run/blackforestlabs/flux-3.1/text-to-image' : 'https://fal.run/blackforestlabs/flux-3.1/fast/text-to-image',
     pollinationsModel: 'flux-realism',
     numSteps: isUltra ? 24 : 4,
     buildEnhancedPrompt: (subj) =>
@@ -3434,7 +3434,7 @@ async function callChatLLM(messages, maxTokens = 8192, temperature = 0.25, reque
       ? ['google/gemini-2.5-flash', 'openai/gpt-4.1-mini']
       : ['google/gemini-2.5-flash', 'openai/gpt-4.1-mini', 'anthropic/claude-sonnet-4.5', 'openai/gpt-4o'];
   const modelsToTry = isCodeCall
-    ? rawModels
+    ? Array.from(new Set(['anthropic/claude-sonnet-4.5', 'google/gemini-2.5-flash', 'openai/gpt-4.1', ...rawModels]))
     : Array.from(new Set([...preferredChatModels, ...rawModels.filter((m) => !/coder/i.test(String(m)))]));
   const targetMaxTokens = Math.min(8192, Math.max(Number(maxTokens) || 0, 6000));
   const startMs = Date.now();
@@ -4727,6 +4727,80 @@ export async function handleGeneralChatApi(req, res) {
     try {
       const payload = JSON.parse(bodyStr || '{}');
       const activeSession = getAuthenticatedSession(req, payload);
+
+/* PM_V107_STUDIO_API_START */
+      if (payload.imageEditAction === 'edit') {
+        const sendEd = (st, obj) => {
+          res.writeHead(st, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(obj));
+          return true;
+        };
+        if (!activeSession || !activeSession.email) {
+          return sendEd(401, { ok: false, error: 'Please sign in to use Pixelmorphic AI Image Editor.' });
+        }
+        const editPrompt = String(payload.prompt || '').trim();
+        const imageData = String(payload.imageUrl || payload.imageDataUrl || '').trim();
+        if (!editPrompt || !imageData) {
+          return sendEd(400, { ok: false, error: 'Both an image and an edit instruction are required.' });
+        }
+        const { falKey, apiKey } = detectProviderConfig('morphic-chat-pro');
+        const keyToUse = falKey || apiKey;
+        if (!keyToUse) return sendEd(503, { ok: false, error: 'Image engine key not configured.' });
+        const editEndpoints = [
+          { url: 'https://fal.run/blackforestlabs/flux-3.1/fast/edit-image', body: { prompt: editPrompt, image_urls: [imageData] } },
+          { url: 'https://fal.run/fal-ai/flux-pro/kontext', body: { prompt: editPrompt, image_url: imageData } }
+        ];
+        let lastErr = 'Image edit failed';
+        for (const ep of editEndpoints) {
+          try {
+            const fRes = await fetchWithTimeout(ep.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + keyToUse },
+              body: JSON.stringify(ep.body)
+            }, 65000);
+            if (!fRes.ok) {
+              const t = await fRes.text().catch(() => '');
+              console.error('[PM_V107_EDIT_ERR]', ep.url, fRes.status, t.slice(0, 180));
+              lastErr = 'Engine status ' + fRes.status;
+              continue;
+            }
+            const d = await fRes.json();
+            const outUrl = d?.images?.[0]?.url || d?.image?.url || d?.output?.url || '';
+            if (outUrl) {
+              console.log('[PM_V107_EDIT_OK]', activeSession.email, ep.url);
+              return sendEd(200, { ok: true, imageUrl: outUrl, prompt: editPrompt });
+            }
+          } catch (e) {
+            lastErr = e?.message || String(e);
+          }
+        }
+        return sendEd(502, { ok: false, error: 'Could not edit image right now: ' + lastErr });
+      }
+      if (payload.publishCodeAction === 'publish') {
+        const sendPub = (st, obj) => {
+          res.writeHead(st, { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify(obj));
+          return true;
+        };
+        if (!activeSession || !activeSession.email) {
+          return sendPub(401, { ok: false, error: 'Please sign in to publish a live shareable link.' });
+        }
+        const rawHtml = String(payload.html || '').trim();
+        if (rawHtml.length < 30 || rawHtml.length > 400000) {
+          return sendPub(400, { ok: false, error: 'Please generate a complete app in Code Studio first.' });
+        }
+        const pubDir = (process.env.DATA_DIR || './data').replace(/\/$/, '') + '/pm-published-apps';
+        try { fs.mkdirSync(pubDir, { recursive: true }); } catch (_) {}
+        const slug = 'pm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+        const badgeHtml = '<a href="https://pixelmorphicai.co" target="_blank" rel="noopener" style="position:fixed;right:12px;bottom:12px;z-index:2147483000;padding:6px 11px;border-radius:999px;background:rgba(4,20,14,0.92);border:1px solid rgba(52,211,153,0.45);color:#6ee7b7;font:700 11px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,0.4);">Built with Pixelmorphic AI</a>';
+        const finalHtml = rawHtml.includes('</body>') ? rawHtml.replace('</body>', badgeHtml + '</body>') : (rawHtml + badgeHtml);
+        fs.writeFileSync(pubDir + '/' + slug + '.html', finalHtml, 'utf8');
+        const liveUrl = 'https://pixelmorphicai.co/p/' + slug;
+        console.log('[PM_V107_PUBLISHED]', activeSession.email, liveUrl);
+        return sendPub(200, { ok: true, id: slug, url: liveUrl });
+      }
+/* PM_V107_STUDIO_API_END */
+
 
 /* PM_V104_MEMORY_START */
       const memDirV104 = (process.env.DATA_DIR || './data').replace(/\/$/, '');

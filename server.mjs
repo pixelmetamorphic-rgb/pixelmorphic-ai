@@ -374,6 +374,23 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
 
   return http.createServer(async (req, res) => {
 
+
+/* PM_V107_PUB_ROUTE_START */
+  {
+    const reqP107 = (req.url || '/').split('?')[0];
+    const m107 = reqP107.match(/^\/p\/(pm_[a-z0-9_]+)$/i);
+    if (m107) {
+      const pubDir = (process.env.DATA_DIR || './data').replace(/\/$/, '') + '/pm-published-apps';
+      const fp = pubDir + '/' + m107[1] + '.html';
+      if (__pmFsSync.existsSync(fp)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+        res.end(__pmFsSync.readFileSync(fp));
+        return;
+      }
+    }
+  }
+/* PM_V107_PUB_ROUTE_END */
+
 /* PM_V98_SEO_ROUTES_START */
   {
     const reqPathV98 = (req.url || '/').split('?')[0];

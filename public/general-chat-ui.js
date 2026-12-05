@@ -17052,3 +17052,146 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   document.head.appendChild(st);
 })();
 /* PM_V1065_TEXTFILL_END */
+
+/* PM_V107_STUDIO_UI_START */
+(function(){
+  if (window.__pmV107StudioUi) return;
+  window.__pmV107StudioUi = true;
+  window.openPixelmorphicImageEditor = function(prefillUrl) {
+    document.getElementById('pm-v107-edit-modal')?.remove();
+    let srcImage = prefillUrl || '';
+    let outImage = '';
+    const overlay = document.createElement('div');
+    overlay.id = 'pm-v107-edit-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483635;background:rgba(2,10,7,0.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;';
+    function render() {
+      overlay.innerHTML = `
+        <div style="width:100%;max-width:740px;max-height:92dvh;overflow-y:auto;background:#061a13;border:1px solid rgba(52,211,153,0.35);border-radius:20px;padding:20px;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:#34d399;letter-spacing:0.08em;">PIXELMORPHIC IMAGE STUDIO</div>
+              <h3 style="margin:2px 0 0;font-size:19px;color:#fff;">AI Image Editor</h3>
+            </div>
+            <button id="pm107-ed-close" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:32px;height:32px;border-radius:999px;cursor:pointer;">&times;</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px;">
+            <div style="padding:12px;border-radius:14px;background:rgba(3,16,11,0.85);border:1px dashed rgba(52,211,153,0.35);text-align:center;">
+              <div style="font-size:12px;font-weight:700;color:#a7f3d0;margin-bottom:8px;">Original Image</div>
+              ${srcImage ? `<img src="${srcImage}" alt="Original" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin:0 auto 10px;" />` : '<div style="padding:36px 10px;font-size:12.5px;color:#94a3b8;">Upload a photo or image to edit</div>'}
+              <input type="file" id="pm107-ed-file" accept="image/*" style="max-width:100%;font-size:12px;color:#d1fae5;" />
+            </div>
+            <div style="padding:12px;border-radius:14px;background:rgba(3,16,11,0.85);border:1px solid rgba(52,211,153,0.22);text-align:center;">
+              <div style="font-size:12px;font-weight:700;color:#6ee7b7;margin-bottom:8px;">AI Edited Result</div>
+              ${outImage ? `<img src="${outImage}" alt="Edited" style="max-width:100%;max-height:240px;border-radius:10px;display:block;margin:0 auto 10px;" /><a href="${outImage}" target="_blank" download="pixelmorphic-edited.png" style="display:inline-block;padding:7px 14px;border-radius:9px;background:#10b981;color:#02140d;font-weight:800;font-size:12px;text-decoration:none;">Download HD Image</a>` : '<div style="padding:48px 10px;font-size:12.5px;color:#94a3b8;">Your edited image will appear here</div>'}
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <input id="pm107-ed-prompt" type="text" placeholder="Describe your edit (e.g. Change background to luxury studio, make emerald neon theme...)" style="flex:1;min-width:220px;padding:11px 13px;border-radius:11px;border:1px solid rgba(52,211,153,0.35);background:#03120c;color:#fff;font-size:13.5px;" />
+            <button id="pm107-ed-run" style="padding:11px 20px;border-radius:11px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#02140d;font-weight:900;font-size:13.5px;cursor:pointer;">Edit Image</button>
+          </div>
+          <div id="pm107-ed-status" style="margin-top:8px;font-size:12.5px;font-weight:700;color:#6ee7b7;"></div>
+        </div>
+      `;
+      overlay.querySelector('#pm107-ed-close').onclick = () => overlay.remove();
+      overlay.querySelector('#pm107-ed-file').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = () => { srcImage = String(r.result || ''); render(); };
+        r.readAsDataURL(file);
+      };
+      overlay.querySelector('#pm107-ed-run').onclick = async () => {
+        const st = overlay.querySelector('#pm107-ed-status');
+        const prompt = (overlay.querySelector('#pm107-ed-prompt')?.value || '').trim();
+        if (!srcImage) { st.style.color = '#fbbf24'; st.textContent = 'Please upload an image first.'; return; }
+        if (!prompt) { st.style.color = '#fbbf24'; st.textContent = 'Please describe what you want to edit.'; return; }
+        const btn = overlay.querySelector('#pm107-ed-run');
+        btn.disabled = true; btn.textContent = 'Editing...';
+        st.style.color = '#a7f3d0'; st.textContent = 'Applying AI edit (takes ~6-12 seconds)...';
+        try {
+          const resp = await fetch('/api/research?chatMode=1', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ imageEditAction: 'edit', prompt, imageDataUrl: srcImage })
+          });
+          const d = await resp.json().catch(() => ({}));
+          if (!resp.ok || !d.ok || !d.imageUrl) {
+            st.style.color = '#f87171'; st.textContent = (d && d.error) || 'Edit failed. Please sign in and try again.';
+            btn.disabled = false; btn.textContent = 'Edit Image';
+            return;
+          }
+          outImage = d.imageUrl;
+          render();
+        } catch (err) {
+          st.style.color = '#f87171'; st.textContent = 'Network error during edit.';
+          btn.disabled = false; btn.textContent = 'Edit Image';
+        }
+      };
+    }
+    document.body.appendChild(overlay);
+    render();
+  };
+  async function publishCurrentCodeStudioApp(btn) {
+    const editor = document.querySelector('#mc-cs-code-editor, textarea[id*="cs-code"], textarea[id*="code-editor"]');
+    const iframe = document.querySelector('#mc-cs-preview-frame, iframe[id*="preview"]');
+    const html = (editor && editor.value && editor.value.trim()) || (iframe && iframe.getAttribute('srcdoc')) || '';
+    if (!html || html.length < 30) {
+      alert('Generate an app in Code Studio first, then click Publish Live Link!');
+      return;
+    }
+    const origTxt = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Publishing...';
+    try {
+      const r = await fetch('/api/research?chatMode=1', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publishCodeAction: 'publish', html })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok || !d.url) {
+        alert((d && d.error) || 'Please sign in to publish a live link.');
+      } else {
+        try { await navigator.clipboard.writeText(d.url); } catch (_) {}
+        prompt('Your app is LIVE! Link copied to clipboard:', d.url);
+      }
+    } catch (_) {
+      alert('Network error while publishing.');
+    } finally {
+      btn.disabled = false; btn.textContent = origTxt;
+    }
+  }
+  function mountV107Buttons() {
+    // 1) Sidebar "AI Image Editor" button right below Image Studio
+    const aside = document.querySelector('aside, .mc-sidebar, nav');
+    if (aside && !document.getElementById('pm107-side-img-edit')) {
+      const imgNav = Array.from(aside.querySelectorAll('button, a')).find((el) => /Image Studio/i.test(el.textContent || ''));
+      if (imgNav && imgNav.parentElement) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.id = 'pm107-side-img-edit';
+        b.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;margin:4px 0;border-radius:10px;border:1px solid rgba(52,211,153,0.28);background:rgba(16,185,129,0.12);color:#6ee7b7;font-size:12.5px;font-weight:700;cursor:pointer;text-align:left;';
+        b.innerHTML = '<span>AI Image Editor</span><span style="margin-left:auto;font-size:10px;padding:2px 6px;border-radius:999px;background:#10b981;color:#02140d;font-weight:900;">NEW</span>';
+        b.onclick = () => window.openPixelmorphicImageEditor('');
+        imgNav.insertAdjacentElement('afterend', b);
+      }
+    }
+    // 2) Code Studio "Publish Live Link" pill when inside Code Studio route
+    const isCode = /code/i.test(window.location.hash || '') || Boolean(document.querySelector('#mc-cs-code-editor, #mc-cs-preview-frame'));
+    let pubBtn = document.getElementById('pm107-code-publish-btn');
+    if (isCode && !pubBtn) {
+      pubBtn = document.createElement('button');
+      pubBtn.type = 'button';
+      pubBtn.id = 'pm107-code-publish-btn';
+      pubBtn.textContent = 'Publish Live Link';
+      pubBtn.style.cssText = 'position:fixed;right:16px;top:64px;z-index:99990;padding:8px 14px;border-radius:999px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#02140d;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 8px 24px rgba(16,185,129,0.35);';
+      pubBtn.onclick = () => publishCurrentCodeStudioApp(pubBtn);
+      document.body.appendChild(pubBtn);
+    } else if (!isCode && pubBtn) {
+      pubBtn.remove();
+    }
+  }
+  setInterval(mountV107Buttons, 1500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountV107Buttons);
+  else mountV107Buttons();
+})();
+/* PM_V107_STUDIO_UI_END */
