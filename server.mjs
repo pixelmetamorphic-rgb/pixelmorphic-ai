@@ -1,3 +1,4 @@
+import __pmFsSync from 'node:fs';
 ﻿import { handleGeneralChatApi, getAuthenticatedSession, checkAndConsumeQuota, computeCodeStudioCost } from './general-chat-lab.mjs';
 import './research-lab.mjs';
 import http from 'node:http';
@@ -387,13 +388,13 @@ export function createApp(config, { fetchImpl = fetch, audit = diskAudit } = {})
     };
     if (staticSeoMap[reqPathV98]) {
       const [fp, ct] = staticSeoMap[reqPathV98];
-      if (fs.existsSync(fp)) {
+      if (__pmFsSync.existsSync(fp)) {
         res.writeHead(200, { 'Content-Type': ct, 'Cache-Control': 'public, max-age=3600' });
-        res.end(fs.readFileSync(fp));
+        res.end(__pmFsSync.readFileSync(fp));
         return;
-      } else if (reqPathV98 === '/logo.png' && fs.existsSync('public/favicon.svg')) {
+      } else if (reqPathV98 === '/logo.png' && __pmFsSync.existsSync('public/favicon.svg')) {
         res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
-        res.end(fs.readFileSync('public/favicon.svg'));
+        res.end(__pmFsSync.readFileSync('public/favicon.svg'));
         return;
       }
     }
