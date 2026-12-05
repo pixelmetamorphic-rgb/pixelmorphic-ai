@@ -433,6 +433,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -3066,6 +3067,15 @@ Please check your connection or retry in a few seconds. No placeholder report wa
   setInterval(checkAndMount, 3500);
 })();
 ;
+/* PM_V106_SEC_HELPER */
+window.__pmEscHtmlV106 = function(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
 /* PM_V962_THEME_START */
 (function(){
   try {
@@ -19298,12 +19308,12 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
                 <div style="display:flex;align-items:center;gap:10px;">
                   ${u.avatarUrl ? `<img src="${u.avatarUrl}" alt="" style="width:32px;height:32px;border-radius:999px;object-fit:cover;" />` : `<div style="width:32px;height:32px;border-radius:999px;background:#0c3b29;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#6ee7b7;">${(u.displayName || 'U').slice(0,2).toUpperCase()}</div>`}
                   <div>
-                    <div style="font-size:13px;font-weight:800;color:#fff;">${u.displayName} <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:${u.provider === 'google' ? 'rgba(59,130,246,0.22)' : 'rgba(16,185,129,0.18)'};color:${u.provider === 'google' ? '#93c5fd' : '#6ee7b7'};">${String(u.provider).toUpperCase()}</span></div>
-                    <div style="font-size:12px;color:#a7f3d0;">${u.email}</div>
+                    <div style="font-size:13px;font-weight:800;color:#fff;">${window.__pmEscHtmlV106(u.displayName)} <span style="font-size:10px;padding:2px 6px;border-radius:999px;background:${u.provider === 'google' ? 'rgba(59,130,246,0.22)' : 'rgba(16,185,129,0.18)'};color:${u.provider === 'google' ? '#93c5fd' : '#6ee7b7'};">${window.__pmEscHtmlV106(String(u.provider).toUpperCase())}</span></div>
+                    <div style="font-size:12px;color:#a7f3d0;">${window.__pmEscHtmlV106(u.email)}</div>
                   </div>
                 </div>
                 <div style="text-align:right;font-size:11.5px;color:#94a3b8;">
-                  <div><b style="color:#34d399;">${u.planBadge}</b> &middot; Logins: <b>${u.loginCount}</b></div>
+                  <div><b style="color:#34d399;">${window.__pmEscHtmlV106(u.planBadge)}</b> &middot; Logins: <b>${u.loginCount}</b></div>
                   <div>Last: ${fmtIst(u.lastLoginAt)}</div>
                 </div>
               </div>
@@ -19614,7 +19624,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
           <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
             ${facts.length ? facts.map((f) => `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(4,16,12,0.85);border:1px solid rgba(52,211,153,0.18);font-size:13px;line-height:1.45;">
-                <span>${f.text}</span>
+                <span>${window.__pmEscHtmlV106(f.text)}</span>
                 <button data-pm104-del="${f.id}" style="background:transparent;border:none;color:#fca5a5;font-weight:700;cursor:pointer;font-size:12px;flex-shrink:0;">Remove</button>
               </div>
             `).join('') : '<div style="font-size:12.5px;color:#94a3b8;padding:8px 0;">Just chat naturally ? Pixelmorphic AI will automatically learn your preferences after your first few messages!</div>'}

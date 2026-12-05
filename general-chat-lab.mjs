@@ -5025,7 +5025,7 @@ export async function handleGeneralChatApi(req, res) {
 
 /* PM_V1011_TRACK_API_START */
       if (action === 'founderTrackUsers') {
-        const reqEmail = String((activeSession && activeSession.email) || payload.email || '').toLowerCase().trim();
+        const reqEmail = String((activeSession && activeSession.email) || '').toLowerCase().trim();
         if (reqEmail !== 'pixelmetamorphic@gmail.com') {
           res.writeHead(403, { ...corsHeaders, 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'Founder admin access required.' }));
