@@ -143,9 +143,9 @@ window.__pmEscHtmlV106 = function(s) {
     actionMode: 'auto',       // 'auto' | 'image' | 'ebook' | 'pdf'
     libraryFilter: 'all',
     historyFilter: 'all',     // 'all' | 'chat' | 'study'
-    studySubject: 'math',     // 'math' | 'physics' | 'chemistry' | 'biology' | 'sst' | 'english'
+    studySubject: '',     // 'math' | 'physics' | 'chemistry' | 'biology' | 'sst' | 'english'
     studyDifficulty: 'extreme', // 'foundation' | 'hard' | 'extreme'
-    studyPreset: 'solver', quizCount: 6, studyBannerOpen: false, activeSymCat: 'calc_pad',
+    studyPreset: '', quizCount: 6, studyBannerOpen: false, activeSymCat: 'calc_pad',
     studyNotebook: [],     // [{ id, name, content, wordCount, pageCount, active }]
     studyVault: [],        // [{ id, subject, topic, question, answer, savedAt }]
     studyAnalytics: [],    // [{ id, title, subject, score, total, accuracy, timeSec, weakTopics, date }] symSearchQuery: '',    // 'solver' | 'deepdive' | 'examdrill' | 'formulasheet' | 'traps'     // 'all' | 'image' | 'upload' | 'document'
@@ -11400,8 +11400,9 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
     // Bind subject pills
     targetEl.querySelectorAll('[data-study-subj]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.studySubject = btn.getAttribute('data-study-subj') || 'math';
-        targetEl.querySelectorAll('[data-study-subj]').forEach((b) => b.classList.toggle('active', b === btn));
+        const clickedSubj = btn.getAttribute('data-study-subj') || '';
+        state.studySubject = (state.studySubject === clickedSubj) ? '' : clickedSubj;
+        targetEl.querySelectorAll('[data-study-subj]').forEach((b) => b.classList.toggle('active', Boolean(state.studySubject) && b === btn));
       });
     });
 
@@ -11417,9 +11418,9 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
 
     // Bind quick Take Test / Quiz button in prompt toolbar
     document.getElementById('mc-quick-quiz-btn')?.addEventListener('click', function () {
-      state.studyPreset = 'mocktest';
-      targetEl.querySelectorAll('[data-study-preset]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-study-preset') === 'mocktest'));
-      this.classList.add('active');
+      state.studyPreset = (state.studyPreset === 'mocktest') ? '' : 'mocktest';
+      targetEl.querySelectorAll('[data-study-preset]').forEach((b) => b.classList.toggle('active', state.studyPreset === 'mocktest' && b.getAttribute('data-study-preset') === 'mocktest'));
+      this.classList.toggle('active', state.studyPreset === 'mocktest');
       if (chatInput) {
         if (chatInput.value.trim()) {
           sendChatMessage();
@@ -11433,8 +11434,9 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
     // Bind preset cards
     targetEl.querySelectorAll('[data-study-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.studyPreset = btn.getAttribute('data-study-preset') || 'solver';
-        targetEl.querySelectorAll('[data-study-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+        const clickedPreset = btn.getAttribute('data-study-preset') || '';
+        state.studyPreset = (state.studyPreset === clickedPreset) ? '' : clickedPreset;
+        targetEl.querySelectorAll('[data-study-preset]').forEach((b) => b.classList.toggle('active', Boolean(state.studyPreset) && b === btn));
         document.getElementById('mc-quick-quiz-btn')?.classList.toggle('active', state.studyPreset === 'mocktest');
         if (chatInput) {
           const pId = state.studyPreset;
