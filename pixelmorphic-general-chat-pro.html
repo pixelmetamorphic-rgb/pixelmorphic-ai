@@ -1921,7 +1921,7 @@
       b.onclick = () => {
         state.actionMode = 'auto';
         const chatInput = document.getElementById('mc-chat-input');
-        if (chatInput) chatInput.placeholder = 'Ask anything...';
+        if (chatInput) chatInput.placeholder = 'Ask Pixelmorphic AI...';
         renderModeAndAttachments();
         updateQualityToggleVisibility();
       };
@@ -2332,7 +2332,7 @@
     state.messages.push({ role: 'user', content: rawText });
     if (input && customPromptText === undefined) {
       input.value = '';
-      input.placeholder = 'Ask anything...';
+      input.placeholder = 'Ask Pixelmorphic AI...';
     }
     state.isRunning = true;
     state.startTimeMs = Date.now();
@@ -2520,7 +2520,7 @@
           <textarea
             id="mc-chat-input"
             style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
-            placeholder="Ask anything..."
+            placeholder="Ask Pixelmorphic AI..."
           ></textarea>
 
           <div class="mc-mode-bar" id="mc-mode-slot"></div>

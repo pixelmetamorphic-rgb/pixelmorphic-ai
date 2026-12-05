@@ -2396,7 +2396,7 @@ Please check your connection or retry in a few seconds. No placeholder report wa
             id="mr-query-input"
             class="mr-textarea"
             style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
-            placeholder="Ask anything..."
+            placeholder="Ask Pixelmorphic AI..."
           ></textarea>
 
           <div class="mr-attach-tray" id="mr-attach-tray"></div>

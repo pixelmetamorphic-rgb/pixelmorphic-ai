@@ -434,6 +434,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -2832,7 +2833,7 @@ Please check your connection or retry in a few seconds. No placeholder report wa
             id="mr-query-input"
             class="mr-textarea"
             style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
-            placeholder="Ask anything..."
+            placeholder="Ask Pixelmorphic AI..."
           ></textarea>
 
           <div class="mr-attach-tray" id="mr-attach-tray"></div>
@@ -19913,3 +19914,105 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
   else tickV105();
 })();
 /* PM_V105_POLISH_END */
+
+/* PM_V1061_MOB_START */
+(function(){
+  if (window.__pmV1061Init) return;
+  window.__pmV1061Init = true;
+  function injectV1061CSS() {
+    if (document.getElementById('pm-v1061-mob-css')) return;
+    const st = document.createElement('style');
+    st.id = 'pm-v1061-mob-css';
+    st.textContent = `
+      @media (max-width: 860px) {
+        /* Strict Gemini-App Mobile Font Ceiling (No Oversized Fonts) */
+        html body h1, html body .mc-title { font-size: 17px !important; line-height: 1.25 !important; }
+        html body h2 { font-size: 15.5px !important; line-height: 1.3 !important; }
+        html body h3, html body h4 { font-size: 14px !important; line-height: 1.35 !important; }
+        /* Compact Welcome Card on Mobile */
+        #mc-shell-root [style*="font-size:22px"],
+        #mc-shell-root [style*="font-size: 22px"],
+        #mc-shell-root [style*="font-size:24px"],
+        #mc-shell-root [style*="font-size:28px"] {
+          font-size: 16.5px !important;
+          line-height: 1.3 !important;
+        }
+        #mc-shell-root [style*="padding:24px"],
+        #mc-shell-root [style*="padding: 24px"],
+        #mc-shell-root [style*="padding:28px"] {
+          padding: 12px !important;
+        }
+        /* Clean, Compact Composer Row with Zero Overlap */
+        .mc-controls-row {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 6px !important;
+          padding-top: 6px !important;
+        }
+        .mc-controls-left {
+          display: flex !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 5px !important;
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+        }
+        .mc-select-pill, #mc-model-select {
+          max-width: 122px !important;
+          font-size: 11.5px !important;
+          padding: 5px 8px !important;
+          height: 30px !important;
+        }
+        .mc-controls-left .mc-pill-btn,
+        .mc-controls-left button {
+          font-size: 11.5px !important;
+          padding: 5px 8px !important;
+          height: 30px !important;
+          line-height: 1.1 !important;
+          border-radius: 999px !important;
+        }
+        #mc-plus-btn {
+          width: 30px !important;
+          height: 30px !important;
+          min-width: 30px !important;
+          padding: 0 !important;
+        }
+        #mc-send-btn {
+          width: 34px !important;
+          height: 34px !important;
+          min-width: 34px !important;
+        }
+        /* Hide floating scroll dock & founder pills overlap on narrow mobile screens */
+        .mc-scroll-jump-dock {
+          display: none !important;
+        }
+      }
+    `;
+    document.head.appendChild(st);
+  }
+  // MutationObserver shield: if ANY script changes #mc-chat-input placeholder to blinking text, snap it instantly
+  function attachPlaceholderObserver() {
+    const inp = document.getElementById('mc-chat-input');
+    if (!inp || inp.__pmV1061Obs) return;
+    inp.__pmV1061Obs = true;
+    const STEADY = 'Ask Pixelmorphic AI...';
+    if (inp.getAttribute('placeholder') !== STEADY) inp.setAttribute('placeholder', STEADY);
+    const mo = new MutationObserver(() => {
+      const cur = inp.getAttribute('placeholder') || '';
+      if (cur !== STEADY && !/PDF topic|Image prompt|eBook/i.test(cur)) {
+        inp.setAttribute('placeholder', STEADY);
+      }
+    });
+    mo.observe(inp, { attributes: true, attributeFilter: ['placeholder'] });
+  }
+  function bootV1061() {
+    injectV1061CSS();
+    attachPlaceholderObserver();
+  }
+  setInterval(attachPlaceholderObserver, 1200);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV1061);
+  else bootV1061();
+})();
+/* PM_V1061_MOB_END */
