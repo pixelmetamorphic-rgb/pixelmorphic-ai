@@ -432,6 +432,7 @@
 ;
 ;
 ;
+;
 /* ============================================================================
  * PIXELMORPHIC AI — MORPHIC RESEARCH LAB PRO UI (v11.6 - Researcher Edition)
  * Fixes & Upgrades:
@@ -12785,7 +12786,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
       b.onclick = () => {
         state.actionMode = 'auto';
         const chatInput = document.getElementById('mc-chat-input');
-        if (chatInput) chatInput.placeholder = 'Ask anything...';
+        if (chatInput) chatInput.placeholder = 'Ask Pixelmorphic AI...';
         renderModeAndAttachments();
         updateQualityToggleVisibility();
       };
@@ -13817,7 +13818,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
     state.messages.push({ role: 'user', content: rawText });
     if (input && customPromptText === undefined) {
       input.value = '';
-      input.placeholder = 'Ask anything...';
+      input.placeholder = 'Ask Pixelmorphic AI...';
     }
     state.isRunning = true;
     state.wasCancelled = false;
@@ -14074,7 +14075,7 @@ if(window.__pmSetSiteLang)window.__pmSetSiteLang(cfg.preferredLang==='hinglish'?
           <textarea
             id="mc-chat-input"
             style="background:transparent !important;background-color:transparent !important;color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;caret-color:#10b981 !important;"
-            placeholder="Ask anything..."
+            placeholder="Ask Pixelmorphic AI..."
           ></textarea>
 
           <div class="mc-mode-bar" id="mc-mode-slot"></div>
@@ -18273,7 +18274,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         'Settings & Theme': 'Settings & Theme', 'Site Language': 'Site Language',
         'Search': 'Search', 'Send': 'Send', 'Preview': 'Preview', 'Download': 'Download',
         'Standard': 'Standard', 'HD': 'HD', 'Sign In': 'Sign In', 'Sign Out': 'Sign Out',
-        '_ph_chat': 'Ask anything...',
+        '_ph_chat': 'Ask Pixelmorphic AI...',
         '_ph_img': 'Describe the exact image, scene, style, and framing you want...'
       },
       hi: {
@@ -19697,7 +19698,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
         color: var(--pm-text) !important;
       }
       /* Apply user-chosen Accent Color cleanly across active pills, send button, and focus rings */
-      #mc-send-btn, .mc-send-btn, .mc-pill-btn.active, .mc-tab-btn.active {
+      #mc-send-btn, .mc-send-btn, .mc-pill-btn.active, .mc-tab-btn.active, .mc-calc-act-key.active, #pm103-side-pdf span:last-child {
         background: var(--pm-accent) !important;
         border-color: var(--pm-accent) !important;
         color: #02140d !important;
@@ -19797,7 +19798,7 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
       document.body.classList.toggle('pm-v94-dark', !pal.isLight);
     } catch (_) {}
   }
-  // Stop placeholder blinking between "Ask anything..." and "Ask Pixelmorphic..."
+  // Stop placeholder blinking between "Ask Pixelmorphic AI..." and "Ask Pixelmorphic AI..."
   function lockSteadyPlaceholder() {
     const inp = document.getElementById('mc-chat-input');
     if (!inp || inp.__pmV105PlaceholderLocked) return;
@@ -19805,7 +19806,14 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     inp.setAttribute('spellcheck', 'true');
     inp.setAttribute('autocorrect', 'on');
     const steadyText = 'Ask Pixelmorphic AI...';
-    inp.setAttribute('placeholder', steadyText);
+    const origSetAttr = inp.setAttribute.bind(inp);
+    origSetAttr('placeholder', steadyText);
+    inp.setAttribute = function(k, v) {
+      if (String(k).toLowerCase() === 'placeholder' && /ask\s+(anything|pixelmorphic)/i.test(String(v || ''))) {
+        return origSetAttr(k, steadyText);
+      }
+      return origSetAttr(k, v);
+    };
     try {
       const desc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'placeholder');
       if (desc && desc.set) {
@@ -19886,6 +19894,10 @@ function selfHealAndUpgradeCodeStudioApp(htmlStr, userPrompt = '') {
     lockSteadyPlaceholder();
     bindSpellSuggester();
   }
+  document.addEventListener('click', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-set-theme], [data-quick-theme], [data-set-accent]') : null;
+    if (t) setTimeout(applyThemeAndAccentV105, 40);
+  }, true);
   setInterval(tickV105, 1000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tickV105);
   else tickV105();
